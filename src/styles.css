@@ -203,6 +203,21 @@ body::after {
   from { opacity: 0; }
 }
 
+/* Phones: a solid bar painted on the header element itself. iOS Safari (26+)
+   shows whatever scrolled past behind the status bar unless it finds a fixed
+   top bar with a real, opaque background-color, which it then extends up
+   into the status bar area. A pseudo-element or a translucent fill isn't
+   picked up, so on small screens the header is simply always solid. */
+@media (width < 40rem) {
+  .site-header {
+    background-color: var(--bg);
+    border-block-end: 1px solid var(--line);
+  }
+  .site-header::before {
+    display: none;
+  }
+}
+
 /* ─── Display type ─────────────────────────────────────────── */
 .display {
   font-stretch: 62%;
