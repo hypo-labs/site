@@ -78,7 +78,7 @@ function Home() {
       </a>
 
       {/* ── Top bar ─────────────────────────────────────────── */}
-      <header className="site-header fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 px-5 py-4 font-mono text-xs tracking-wide uppercase sm:px-8">
+      <header className="site-header gutter fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 px-5 py-4 font-mono text-xs tracking-wide uppercase sm:px-8">
         <a href="/" className="group flex items-center gap-3 text-fg no-underline" aria-label="Hypo Labs, home">
           <Logo />
           <span className="hidden font-bold sm:inline">
@@ -98,7 +98,7 @@ function Home() {
         {/* ── Hero ──────────────────────────────────────────── */}
         <section
           aria-labelledby="hero-title"
-          className="relative isolate flex min-h-svh flex-col justify-end overflow-clip px-5 pt-28 pb-14 sm:px-8 sm:pb-20"
+          className="gutter relative isolate flex min-h-svh flex-col justify-end overflow-clip px-5 pt-28 pb-14 sm:px-8 sm:pb-20"
         >
           <ParticleField />
           <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -156,8 +156,8 @@ function Home() {
         <p className="sr-only">Under construction. Hold your hype.</p>
 
         {/* ── Manifesto ─────────────────────────────────────── */}
-        <section aria-labelledby="manifesto-title" className="px-5 pt-28 sm:px-8 sm:pt-40">
-          <div className="mx-auto max-w-7xl">
+        <section aria-labelledby="manifesto-title" className="gutter px-5 pt-28 sm:px-8 sm:pt-40">
+          <div className="mx-auto max-w-7xl 3xl:max-w-none">
             <p className="font-mono text-xs tracking-wide text-accent uppercase">Manifesto</p>
             <h2
               id="manifesto-title"
@@ -188,8 +188,8 @@ function Home() {
         </section>
 
         {/* ── While you wait ────────────────────────────────── */}
-        <section aria-labelledby="peek-title" className="px-5 pt-24 sm:px-8 sm:pt-32">
-          <div className="mx-auto max-w-7xl">
+        <section aria-labelledby="peek-title" className="gutter px-5 pt-24 sm:px-8 sm:pt-32">
+          <div className="mx-auto max-w-7xl 3xl:max-w-none">
             <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
               <div>
                 <p className="font-mono text-xs tracking-wide text-accent uppercase">While you wait</p>
@@ -236,8 +236,8 @@ function Home() {
         </section>
 
         {/* ── Hypothesis log ────────────────────────────────── */}
-        <section aria-labelledby="log-title" className="px-5 py-24 sm:px-8 sm:py-32">
-          <div className="mx-auto max-w-7xl">
+        <section aria-labelledby="log-title" className="gutter px-5 py-24 sm:px-8 sm:py-32">
+          <div className="mx-auto max-w-7xl 3xl:max-w-none">
             <div className="flex flex-wrap items-end justify-between gap-6 border-b-2 border-fg pb-6">
               <div>
                 <p className="font-mono text-xs tracking-wide text-accent uppercase">Under test</p>
@@ -300,9 +300,9 @@ function Home() {
       </main>
 
       {/* ── Footer ──────────────────────────────────────────── */}
-      <footer className="overflow-clip border-t border-line px-5 pt-16 pb-8 sm:px-8">
+      <footer className="gutter overflow-clip border-t border-line px-5 pt-16 pb-8 sm:px-8">
         <p
-          className="giant-word display outline-text text-[clamp(6rem,1rem+24vw,24rem)] leading-[0.78] whitespace-nowrap select-none"
+          className="giant-word display outline-text text-[clamp(6rem,1rem+24vw,24rem)] leading-[0.78] 3xl:text-[calc(min(100vw_-_8rem,1920px_-_8rem)/2.05)] whitespace-nowrap select-none"
           aria-hidden="true"
         >
           Hypo
