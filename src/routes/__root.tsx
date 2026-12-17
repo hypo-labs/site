@@ -4,14 +4,15 @@ import appCss from '../styles.css?url'
 // Self-hosted variable fonts. Importing the files with ?url gives us the hashed
 // asset path, so the <link rel=preload> and the @font-face below hit the same URL.
 import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url'
-import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+// Slim subset (ASCII + a few symbols, weights 400–700, ~8 KB): see scripts/subset-mono.sh
+import monoUrl from '../assets/fonts/jetbrains-mono-subset.woff2?url'
 
 const LATIN =
   'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
 
 const fontFaces = `
 @font-face{font-family:"Archivo Variable";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(${archivoUrl}) format("woff2");unicode-range:${LATIN}}
-@font-face{font-family:"JetBrains Mono Variable";font-style:normal;font-display:swap;font-weight:100 800;src:url(${monoUrl}) format("woff2");unicode-range:${LATIN}}
+@font-face{font-family:"JetBrains Mono Variable";font-style:normal;font-display:swap;font-weight:400 700;src:url(${monoUrl}) format("woff2");unicode-range:U+0020-007E,U+00B7,U+2014,U+2019}
 `
 
 const TITLE = 'Hypo Labs — Hold your hype'

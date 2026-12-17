@@ -11,9 +11,6 @@ importers:
       '@fontsource-variable/archivo':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/jetbrains-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@tailwindcss/vite':
         specifier: ^4.1.18
         version: 4.3.5(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
@@ -36,6 +33,9 @@ importers:
         specifier: ^4.1.18
         version: 4.3.5
     devDependencies:
+      '@fontsource-variable/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.8
