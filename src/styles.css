@@ -1,0 +1,369 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Tokens. Dark is the hero ("night shift"), light is "site plan
+   on paper". light-dark() keeps every pair in one place.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark light;
+
+  --ink-raw: oklch(0.15 0.012 275);
+  --paper-raw: oklch(0.935 0.008 95);
+
+  --bg: light-dark(var(--paper-raw), var(--ink-raw));
+  --fg: light-dark(var(--ink-raw), oklch(0.97 0.004 95));
+  --muted: light-dark(oklch(0.4 0.01 275), oklch(0.76 0.01 275));
+  --line: light-dark(oklch(0.15 0.012 275 / 0.18), oklch(0.97 0 0 / 0.14));
+  /* Big-type accent: acid on night, safety orange on paper (both ≥ 3:1 for large text) */
+  --accent: light-dark(oklch(0.55 0.2 38), oklch(0.93 0.23 122));
+  --hot: oklch(0.68 0.21 40);
+  --tape: oklch(0.87 0.18 95);
+  --tape-ink: oklch(0.15 0.012 275);
+
+  /* WebGPU particle colours (rgb 0..1), read by ParticleField */
+  --field-calm: 0.72 1 0.04;
+  --field-agitated: 1 0.34 0.06;
+  --field-core: 1 0.97 0.88;
+  --field-blend: add;
+
+  @media (prefers-color-scheme: light) {
+    --field-calm: 0.08 0.08 0.11;
+    --field-agitated: 0.93 0.28 0;
+    --field-core: 0.93 0.28 0;
+    --field-blend: over;
+  }
+
+  accent-color: var(--accent);
+  scrollbar-color: color-mix(in oklch, var(--fg) 45%, var(--bg)) var(--bg);
+}
+
+@theme inline {
+  --font-display: "Archivo Variable", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-hot: var(--hot);
+  --color-tape: var(--tape);
+  --color-tape-ink: var(--tape-ink);
+}
+
+/* ─── Base ─────────────────────────────────────────────────── */
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-display);
+  /* keep fallback → webfont swaps visually stable */
+  font-size-adjust: from-font;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Film grain: one static SVG noise tile, no animation */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+@media (prefers-color-scheme: light) {
+  body::after { opacity: 0.05; }
+}
+
+/* ─── Mesh layer ───────────────────────────────────────────── */
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  /* fade into the page at the bottom so the hero hands off to the tape */
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+.field__canvas {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+.field[data-status="webgpu"] .field__canvas {
+  opacity: 1;
+}
+/* No WebGPU: a static glowing "core" with rings, in plain CSS */
+.field__fallback {
+  position: absolute;
+  inset-block-start: 12%;
+  inset-inline-end: 4%;
+  inline-size: min(70vmin, 48rem);
+  aspect-ratio: 1;
+  display: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, color-mix(in oklch, var(--fg) 90%, transparent) 0 3%, transparent 7%),
+    radial-gradient(circle, color-mix(in oklch, var(--accent) 50%, transparent) 0 10%, transparent 35%),
+    repeating-radial-gradient(circle, color-mix(in oklch, var(--accent) 40%, transparent) 0 1px, transparent 2px 13px);
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  transform: perspective(900px) rotateX(64deg);
+}
+.field[data-status="fallback"] .field__fallback {
+  display: block;
+}
+
+/* Scrim so the headline always wins against the particles */
+.hero-scrim {
+  background:
+    linear-gradient(to right, color-mix(in oklch, var(--bg) 70%, transparent), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 10% 80%, color-mix(in oklch, var(--bg) 80%, transparent), transparent 70%),
+    linear-gradient(to top, var(--bg), transparent 40%);
+
+  /* Portrait phones: the particles fills the whole hero, so lean on the scrim harder */
+  @media (width < 40rem) {
+    background:
+      linear-gradient(to top, var(--bg) 30%, color-mix(in oklch, var(--bg) 70%, transparent) 55%, transparent 80%),
+      linear-gradient(to right, color-mix(in oklch, var(--bg) 55%, transparent), transparent);
+  }
+}
+
+/* ─── Header: backdrop fades in over the first 160px of scroll ─── */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklch, var(--bg) 78%, transparent);
+  backdrop-filter: blur(14px);
+  border-block-end: 1px solid var(--line);
+}
+/* Scroll-driven where supported; otherwise the backdrop is simply always on. */
+@supports (animation-timeline: scroll()) {
+  .site-header::before {
+    animation: header-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 160px;
+  }
+}
+@keyframes header-in {
+  from { opacity: 0; }
+}
+
+/* ─── Display type ─────────────────────────────────────────── */
+.display {
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  font-size-adjust: cap-height from-font;
+}
+.display-xl {
+  font-size: clamp(5.5rem, 2rem + 17vw, 13.5rem);
+}
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: max(2px, 0.022em) var(--fg);
+}
+@media (forced-colors: active) {
+  .outline-text { color: CanvasText; -webkit-text-stroke: 0; }
+}
+.wide {
+  font-stretch: 125%;
+}
+
+/* Line-by-line headline reveal. Default is the final state; motion is opt-in. */
+.reveal-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.04em;
+}
+.reveal-line > span {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-line > span {
+    animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.1, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+  }
+  .fade-in {
+    animation: fade 1s ease-out backwards;
+    animation-delay: var(--d, 600ms);
+  }
+}
+@keyframes rise {
+  from { translate: 0 105%; }
+}
+@keyframes fade {
+  from { opacity: 0; translate: 0 0.5rem; }
+}
+
+/* ─── Signature logo: the pen draws the H, then the dot lands ─── */
+@media (prefers-reduced-motion: no-preference) {
+  .signature path {
+    stroke-dasharray: 1;
+    animation: sign 1.4s cubic-bezier(0.55, 0.1, 0.3, 1) 0.2s backwards;
+  }
+  .signature__dot {
+    transform-origin: 62.4px 40.2px;
+    animation: dot-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1.55s backwards;
+  }
+}
+@keyframes sign {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes dot-in {
+  from { scale: 0; }
+}
+
+/* ─── Status pulse (slow: ~0.6 Hz, nowhere near the 3 flashes/s limit) ─ */
+.pulse-dot {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+  background: var(--hot);
+  box-shadow: 0 0 0 0 color-mix(in oklch, var(--hot) 60%, transparent);
+}
+.pulse-dot {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pulse 1.8s ease-out infinite;
+  }
+}
+@keyframes pulse {
+  to { box-shadow: 0 0 0 0.7rem transparent; }
+}
+
+/* ─── Hazard tape marquee ──────────────────────────────────── */
+.tape {
+  background: var(--tape);
+  color: var(--tape-ink);
+  border-block: 0.35rem solid var(--tape-ink);
+  box-shadow: 0 1.5rem 3rem -1rem oklch(0 0 0 / 0.5);
+  /* the tape is the same colour in both themes */
+  color-scheme: light;
+}
+.tape--stripes {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--tape) 0 1.4rem,
+    var(--tape-ink) 1.4rem 2.8rem
+  );
+}
+.marquee {
+  display: flex;
+  inline-size: max-content;
+}
+.marquee {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee var(--speed, 38s) linear infinite;
+  }
+}
+@keyframes marquee {
+  to { translate: -50% 0; }
+}
+
+/* ─── Build log cards: scroll-driven entry ─────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .log-item {
+      animation: log-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .giant-word {
+      animation: giant-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+/* Manifesto: each word lights up as it scrolls past, like being read aloud */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: cover)) {
+    .manifesto-word {
+      animation: word-in linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 35%;
+    }
+  }
+}
+@keyframes word-in {
+  from { opacity: 0.18; }
+}
+
+@keyframes log-in {
+  from { opacity: 0; translate: 0 2.5rem; }
+}
+@keyframes giant-in {
+  from { translate: -18% 0; }
+}
+
+/* Redacted line for the classified hypothesis */
+.redacted {
+  display: block;
+  block-size: clamp(1.1rem, 0.8rem + 1vw, 1.7rem);
+  background: var(--fg);
+  /* a little roughness, like a marker swipe */
+  clip-path: polygon(0 8%, 100% 0, 99% 92%, 1% 100%);
+}
+
+/* ─── Sneak peek cards ─────────────────────────────────────── */
+.peek-card {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border: 2px solid var(--fg);
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+/* Whole card is clickable via the title link's ::after; secondary links sit above it */
+.peek-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.peek-card__secondary {
+  position: relative;
+  z-index: 2;
+}
+.peek-card:has(.peek-card__link:hover),
+.peek-card:has(.peek-card__link:focus-visible) {
+  background: var(--accent);
+  color: var(--bg);
+}
+.peek-card:has(.peek-card__link:focus-visible) {
+  outline: 3px solid var(--fg);
+  outline-offset: 4px;
+}
+.peek-card__link:focus-visible {
+  outline: none;
+}
+.peek-card:has(.peek-card__link:hover) .text-muted,
+.peek-card:has(.peek-card__link:focus-visible) .text-muted {
+  color: inherit;
+}
+.peek-card__arrow {
+  transition: translate 0.35s cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .peek-card:has(.peek-card__link:hover) .peek-card__arrow {
+    translate: 0.3em -0.3em;
+  }
+}

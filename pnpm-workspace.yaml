@@ -1,0 +1,10 @@
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+minimumReleaseAgeExclude:
+  - '@tanstack/devtools-bundler-core@0.1.5'
+  - '@tanstack/devtools-vite@0.8.8'
+  - '@tanstack/devtools@0.17.2'
+  - '@tanstack/react-devtools@0.10.17'
+packages:
+  - .
