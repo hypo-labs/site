@@ -200,6 +200,11 @@ body::after {
 .display-xl {
   font-size: clamp(5.5rem, 2rem + 17vw, 13.5rem);
 
+  /* Phones: let the headline span the width */
+  @media (width < 40rem) {
+    font-size: clamp(5.5rem, 0.5rem + 30vw, 9rem);
+  }
+
   @media (width >= 110rem) {
     font-size: clamp(12rem, 1rem + 10.5vw, 17rem);
   }
@@ -386,11 +391,41 @@ body::after {
 .peek-card:has(.peek-card__link:focus-visible) .text-muted {
   color: inherit;
 }
-.peek-card__arrow {
-  transition: translate 0.35s cubic-bezier(0.2, 0.9, 0.1, 1);
+/* Round arrow button in the card corner */
+.peek-arrow-btn {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  inline-size: 4rem;
+  aspect-ratio: 1;
+  overflow: clip;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.peek-arrow {
+  grid-area: 1 / 1;
+  place-self: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  transition: translate 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.peek-arrow--in {
+  translate: -180% 180%;
+}
+.peek-card:has(.peek-card__link:hover) .peek-arrow-btn,
+.peek-card:has(.peek-card__link:focus-visible) .peek-arrow-btn {
+  background: var(--bg);
+  border-color: var(--bg);
+  color: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .peek-card:has(.peek-card__link:hover) .peek-card__arrow {
-    translate: 0.3em -0.3em;
+  .peek-card:has(.peek-card__link:hover) .peek-arrow--out,
+  .peek-card:has(.peek-card__link:focus-visible) .peek-arrow--out {
+    translate: 180% -180%;
+  }
+  .peek-card:has(.peek-card__link:hover) .peek-arrow--in,
+  .peek-card:has(.peek-card__link:focus-visible) .peek-arrow--in {
+    translate: 0 0;
   }
 }

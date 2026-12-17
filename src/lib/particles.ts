@@ -276,7 +276,7 @@ export async function createField(
     // Portrait: lift it into the top half.
     const aspect = w / h
     cam.shiftX = aspect > 1.1 ? Math.min(0.42, (aspect - 1.1) * 0.6) : 0
-    cam.shiftY = aspect < 0.9 ? 0.32 : 0
+    cam.shiftY = aspect < 0.9 ? 0.5 : 0
   }
   const ro = new ResizeObserver(() => {
     resize()
@@ -313,7 +313,7 @@ export async function createField(
   // ── Camera ───────────────────────────────────────────────
   const FOV = (38 * Math.PI) / 180
   function camera(aspect: number) {
-    const dist = aspect < 0.9 ? 7.4 : 5.6
+    const dist = aspect < 0.9 ? 6.4 : 5.6
     const yaw = cam.yaw + time * 0.03
     const pitch = 0.42 + cam.pitch
     const eye: V3 = [Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist]

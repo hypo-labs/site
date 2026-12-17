@@ -134,6 +134,13 @@ function Home() {
                 We are pouring the foundations of something we can’t talk about yet.
                 Keep your expectations low and your curiosity dangerously high.
               </p>
+              <p
+                className="fade-in mt-6 font-mono text-xs tracking-wide text-muted uppercase lg:hidden"
+                style={{ ['--d' as string]: '900ms' }}
+                aria-hidden="true"
+              >
+                <span className="text-accent">↳</span> Tap to release the hype
+              </p>
             </div>
 
             <p
@@ -156,12 +163,12 @@ function Home() {
         <p className="sr-only">Under construction. Hold your hype.</p>
 
         {/* ── Manifesto ─────────────────────────────────────── */}
-        <section aria-labelledby="manifesto-title" className="gutter px-5 pt-28 sm:px-8 sm:pt-40">
+        <section aria-labelledby="manifesto-title" className="gutter px-5 pt-20 sm:px-8 sm:pt-40">
           <div className="mx-auto max-w-7xl 3xl:max-w-none">
             <p className="font-mono text-xs tracking-wide text-accent uppercase">Manifesto</p>
             <h2
               id="manifesto-title"
-              className="display mt-6 text-[clamp(3.25rem,1rem+9vw,10rem)] text-balance"
+              className="display mt-6 text-[clamp(3.25rem,1rem+9vw,10rem)] text-balance max-sm:text-[clamp(3.25rem,1rem+13vw,5rem)]"
             >
               Beneath the hype, there is only the{' '}
               <span className="whitespace-nowrap">
@@ -217,18 +224,18 @@ function Home() {
                   </div>
 
                   <h3 className="mt-auto pt-16">
-                    <a href={p.href} className="peek-card__link display flex items-start gap-3 text-[clamp(4.5rem,2.5rem+7vw,9rem)] focus-visible:outline-none">
+                    <a href={p.href} className="peek-card__link display block text-[clamp(4.5rem,2.5rem+7vw,9rem)] focus-visible:outline-none">
                       {p.name}
-                      <ArrowIcon />
                     </a>
                   </h3>
                   <p className="wide mt-4 text-xl leading-tight font-extrabold text-balance sm:text-2xl">
                     {p.tagline}
                   </p>
                   <p className="mt-3 max-w-[48ch] text-pretty text-muted">{p.body}</p>
-                  <p className="mt-6 font-mono text-xs tracking-wide uppercase" aria-hidden="true">
-                    {p.host} ↗
-                  </p>
+                  <div className="mt-8 flex items-center justify-between gap-4" aria-hidden="true">
+                    <span className="font-mono text-xs tracking-wide uppercase">{p.host}</span>
+                    <ArrowButton />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -302,12 +309,12 @@ function Home() {
       {/* ── Footer ──────────────────────────────────────────── */}
       <footer className="gutter overflow-clip border-t border-line px-5 pt-16 pb-8 sm:px-8">
         <p
-          className="giant-word display outline-text text-[clamp(6rem,1rem+24vw,24rem)] leading-[0.78] 3xl:text-[calc(min(100vw_-_8rem,1920px_-_8rem)/2.05)] whitespace-nowrap select-none"
+          className="giant-word display outline-text text-[clamp(6rem,1rem+24vw,24rem)] leading-[0.78] max-sm:text-[calc((100vw_-_2.5rem)/2.05)] 3xl:text-[calc(min(100vw_-_8rem,1920px_-_8rem)/2.05)] whitespace-nowrap select-none"
           aria-hidden="true"
         >
           Hypo
         </p>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs tracking-wide text-muted uppercase">
+        <div className="mt-10 flex flex-col items-start gap-2 font-mono sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 text-xs tracking-wide text-muted uppercase">
           <p>© {new Date().getFullYear()} Hypo Labs</p>
           <p>Built loudly. Shipped quietly.</p>
           <p>Try hards beyond this point</p>
@@ -368,10 +375,18 @@ function Star() {
   )
 }
 
-function ArrowIcon() {
-  return (
-    <svg className="peek-card__arrow mt-[0.08em] shrink-0" width="0.42em" height="0.42em" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 18L18 6M8 6h10v10" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="square" />
+/** Round arrow "button" (decorative: the card's title link is the real target).
+ *  Two arrows: on hover the first flies out top-right, the second slides in. */
+function ArrowButton() {
+  const arrow = (cls: string) => (
+    <svg className={`peek-arrow ${cls}`} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
     </svg>
+  )
+  return (
+    <span className="peek-arrow-btn">
+      {arrow('peek-arrow--out')}
+      {arrow('peek-arrow--in')}
+    </span>
   )
 }
