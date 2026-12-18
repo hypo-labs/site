@@ -139,7 +139,8 @@ function Home() {
                 style={{ ['--d' as string]: '900ms' }}
                 aria-hidden="true"
               >
-                <span className="text-accent">↳</span> Tap to release the hype
+                <HookArrow className="text-accent" />
+                Tap to release the hype
               </p>
             </div>
 
@@ -217,7 +218,7 @@ function Home() {
                     <span>{p.n} / 02</span>
                     <a
                       href={p.repo}
-                      className="peek-card__secondary rounded-full border border-current px-3 py-1.5 underline-offset-4 hover:underline"
+                      className="peek-card__secondary rounded-full border border-current px-3 py-1.5"
                     >
                       GitHub<span className="sr-only">: {p.name} source code</span>
                     </a>
@@ -377,10 +378,36 @@ function Star() {
 
 /** Round arrow "button" (decorative: the card's title link is the real target).
  *  Two arrows: on hover the first flies out top-right, the second slides in. */
+/** A "↳" drawn to sit on the mono font's baseline: em-sized, stroke weight
+ *  matched to JetBrains Mono Regular. */
+function HookArrow({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      className={`hook-arrow ${className}`}
+      viewBox="0 0 16 16"
+      width="1em"
+      height="1em"
+      aria-hidden="true"
+    >
+      {/* Stem ends inside the chevron (butt ends) so the tip stays sharp */}
+      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter">
+        <path d="M3.5 1.75V10.5H12" />
+        <path d="M10 7.5l3 3-3 3" />
+      </g>
+    </svg>
+  )
+}
+
 function ArrowButton() {
   const arrow = (cls: string) => (
-    <svg className={`peek-arrow ${cls}`} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
+    <svg className={`peek-arrow ${cls}`} viewBox="0 0 16 16" aria-hidden="true">
+      {/* Same grid, stroke and square ends as HookArrow, so the arrows read as one family */}
+      {/* The shaft stops inside the head (butt ends) so the tip is one clean
+          mitered corner, with no cap poking past it. */}
+      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter">
+        <path d="M3.5 12.5 12 4" />
+        <path d="M5 4H12V11" />
+      </g>
     </svg>
   )
   return (

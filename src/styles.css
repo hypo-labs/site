@@ -406,6 +406,14 @@ body::after {
 .peek-card__secondary {
   position: relative;
   z-index: 2;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+/* Hovering the GitHub pill gives it the same fill the card gets on hover */
+.peek-card__secondary:hover,
+.peek-card__secondary:focus-visible {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
 }
 .peek-card:has(.peek-card__link:hover),
 .peek-card:has(.peek-card__link:focus-visible) {
@@ -438,8 +446,9 @@ body::after {
 .peek-arrow {
   grid-area: 1 / 1;
   place-self: center;
-  inline-size: 1.6rem;
-  block-size: 1.6rem;
+  /* stroke 1.5/16 at this size ≈ the circle's 2px border */
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
   transition: translate 0.45s cubic-bezier(0.7, 0, 0.2, 1);
 }
 .peek-arrow--in {
@@ -460,4 +469,12 @@ body::after {
   .peek-card:has(.peek-card__link:focus-visible) .peek-arrow--in {
     translate: 0 0;
   }
+}
+
+/* Inline "↳" that lines up with the mono caps */
+.hook-arrow {
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin-inline-end: 0.6ch;
+  overflow: visible;
 }
