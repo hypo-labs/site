@@ -212,12 +212,11 @@ body::after {
    into the status bar area. A pseudo-element or a translucent fill isn't
    picked up, so on small screens the header is simply always solid. */
 @media (width < 40rem) {
-  .site-header {
-    background-color: var(--bg);
-    border-block-end: 1px solid var(--line);
-  }
   .site-header::before {
-    display: none;
+    background: color-mix(in oklch, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    animation: none;
   }
 }
 
