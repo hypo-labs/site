@@ -118,7 +118,10 @@ body::after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 60;
+  /* Below the fixed header (z 50): iOS Safari tints the status bar from the
+     topmost fixed layer touching the top edge, and this grain layer is
+     transparent, so it must not win that spot. */
+  z-index: 40;
   opacity: 0.08;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
