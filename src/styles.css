@@ -14,9 +14,11 @@
   --fg: light-dark(var(--ink-raw), oklch(0.97 0.004 95));
   --muted: light-dark(oklch(0.4 0.01 275), oklch(0.76 0.01 275));
   --line: light-dark(oklch(0.15 0.012 275 / 0.18), oklch(0.97 0 0 / 0.14));
-  /* Big-type accent: acid on night, safety orange on paper (both ≥ 3:1 for large text) */
-  --accent: light-dark(oklch(0.55 0.2 38), oklch(0.93 0.23 122));
-  --hot: oklch(0.68 0.21 40);
+  /* Accent: acid on night, safety orange on paper (both ≥ 4.5:1, so small labels pass too) */
+  --accent: light-dark(oklch(0.53 0.2 38), oklch(0.93 0.23 122));
+  --hot: light-dark(oklch(0.52 0.19 38), oklch(0.68 0.21 40));
+  /* Positive status: green on paper, where the accent is orange and would read as a warning */
+  --ok: light-dark(oklch(0.43 0.12 135), oklch(0.93 0.23 122));
   --tape: oklch(0.87 0.18 95);
   --tape-ink: oklch(0.15 0.012 275);
 
@@ -51,6 +53,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-hot: var(--hot);
+  --color-ok: var(--ok);
   --color-tape: var(--tape);
   --color-tape-ink: var(--tape-ink);
 }
@@ -75,9 +78,12 @@ html {
   }
 }
 
-/* Shared page edges on big screens: header, hero, sections and footer all
-   line up on one centred 1920px grid instead of drifting apart. */
+/* Shared page edges: header, hero, sections and footer all line up on one
+   centred grid (80rem on laptops, 1920px on big screens). */
 .gutter {
+  @media (width >= 84rem) {
+    padding-inline: calc((100% - 80rem) / 2);
+  }
   @media (width >= 110rem) {
     padding-inline: max(4rem, calc((100% - 1920px) / 2 + 4rem));
   }
@@ -237,8 +243,14 @@ body::after {
     font-size: clamp(5.5rem, 0.5rem + 30vw, 9rem);
   }
 
+  /* Wider than a phone: also fit the height, so the copy and links below the
+     three headline lines stay on the first screen. */
+  @media (width >= 40rem) {
+    font-size: clamp(5.5rem, min(2rem + 17vw, (100svh - 27rem) / 2.64), 13.5rem);
+  }
+
   @media (width >= 110rem) {
-    font-size: clamp(12rem, 1rem + 10.5vw, 17rem);
+    font-size: clamp(5.5rem, min(1rem + 10.5vw, (100svh - 27rem) / 2.64), 17rem);
   }
 }
 .outline-text {
@@ -285,7 +297,7 @@ body::after {
     animation: sign 1.4s cubic-bezier(0.55, 0.1, 0.3, 1) 0.2s backwards;
   }
   .signature__dot {
-    transform-origin: 62.4px 40.2px;
+    transform-origin: 55.5px 41px;
     animation: dot-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1.55s backwards;
   }
 }
@@ -294,23 +306,6 @@ body::after {
 }
 @keyframes dot-in {
   from { scale: 0; }
-}
-
-/* ─── Status pulse (slow: ~0.6 Hz, nowhere near the 3 flashes/s limit) ─ */
-.pulse-dot {
-  inline-size: 0.6rem;
-  block-size: 0.6rem;
-  border-radius: 50%;
-  background: var(--hot);
-  box-shadow: 0 0 0 0 color-mix(in oklch, var(--hot) 60%, transparent);
-}
-.pulse-dot {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: pulse 1.8s ease-out infinite;
-  }
-}
-@keyframes pulse {
-  to { box-shadow: 0 0 0 0.7rem transparent; }
 }
 
 /* ─── Hazard tape marquee ──────────────────────────────────── */
@@ -337,6 +332,9 @@ body::after {
   @media (prefers-reduced-motion: no-preference) {
     animation: marquee var(--speed, 38s) linear infinite;
   }
+}
+[data-motion="paused"] .marquee {
+  animation-play-state: paused;
 }
 @keyframes marquee {
   to { translate: -50% 0; }
@@ -408,6 +406,12 @@ body::after {
   z-index: 2;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
+/* 44px-tall hit area around the small pill, so a near miss doesn't open the card's link */
+.peek-card__secondary::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem;
+}
 /* Hovering the GitHub pill gives it the same fill the card gets on hover */
 .peek-card__secondary:hover,
 .peek-card__secondary:focus-visible {
@@ -477,4 +481,47 @@ body::after {
   vertical-align: -0.12em;
   margin-inline-end: 0.6ch;
   overflow: visible;
+}
+
+/* ─── Small links and buttons ──────────────────────────────── */
+.header-action {
+  position: relative;
+  cursor: pointer;
+  color: var(--fg);
+  text-decoration: underline transparent;
+  text-underline-offset: 0.4em;
+  transition: text-decoration-color 0.2s ease;
+}
+.header-action::before {
+  content: "";
+  position: absolute;
+  inset: -0.9rem -0.6rem;
+}
+.header-action:hover {
+  text-decoration-color: currentColor;
+}
+.tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-block-size: 2.75rem;
+  padding-inline: 1.1rem;
+  border: 2px solid var(--fg);
+  background: var(--bg);
+  font-weight: 800;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.tool-link:hover,
+.tool-link:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.source-link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.source-link:hover {
+  color: var(--accent);
 }

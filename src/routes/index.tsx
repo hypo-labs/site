@@ -1,75 +1,72 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ParticleField } from '#/components/ParticleField'
+import { useState } from 'react'
+import { Logo } from '#/components/Logo'
+import { ParticleField, type FieldStatus } from '#/components/ParticleField'
+import { GITHUB_ORG, TOOLS } from '#/lib/site'
 
 export const Route = createFileRoute('/')({ component: Home })
 
 const TAPE = ['Under construction', 'Hold your hype', 'Try hards only', 'Hype levels: contained']
 
+const REPO = (name: string) => `${GITHUB_ORG}/${name}`
+
+type Source = { name: string; what: string; href: string }
+
 type Status = 'Holding up' | 'Testing' | 'Disproved' | 'Queued' | 'Classified'
 
-const HYPOTHESES: { n: string; claim: string | null; source: string | null; status: Status }[] = [
+const HYPOTHESES: { n: string; claim: string | null; source: Source | null; status: Status }[] = [
   {
     n: 'H-01',
     claim: 'Agents can carry multi-week engineering work if the plan and proof live in the repo, not in the chat.',
-    source: 'Koi',
+    source: { name: 'Koi', what: 'long-running agent work', href: TOOLS[0].href },
     status: 'Holding up',
   },
   {
     n: 'H-02',
     claim: 'Reviewing the running artifact beats reviewing its diff.',
-    source: 'Scena',
+    source: { name: 'Scena', what: 'artifact review', href: TOOLS[1].href },
     status: 'Testing',
   },
   {
     n: 'H-03',
-    claim: "A well-structured HTML page beats a long markdown file as an agent's handoff.",
-    source: 'html-artifact',
+    claim: 'A well-structured HTML page beats a long markdown file as an agent’s handoff.',
+    source: { name: 'html-artifact', what: 'agent skill for HTML reading pages', href: REPO('html-artifact') },
     status: 'Testing',
   },
   {
     n: 'H-04',
     claim: 'AI writes worse in Portuguese than in English, and a style pass fixes most of it.',
-    source: 'pt-br',
+    source: { name: 'pt-br', what: 'agent skill for Brazilian Portuguese', href: REPO('pt-br') },
     status: 'Holding up',
   },
   { n: 'H-05', claim: null, source: null, status: 'Classified' },
 ]
 
 const STATUS_STYLE: Record<Status, string> = {
-  'Holding up': 'bg-accent text-bg border-accent',
+  'Holding up': 'bg-ok text-bg border-ok',
   Testing: 'border-hot text-hot',
-  Disproved: 'border-muted text-muted line-through',
+  Disproved: 'border-fg text-fg line-through',
   Queued: 'border-line text-muted',
   Classified: 'bg-fg text-bg border-fg',
 }
 
+const STATUS_KEY: { status: Status; meaning: string }[] = [
+  { status: 'Holding up', meaning: 'Nothing has broken it yet.' },
+  { status: 'Testing', meaning: 'Too early to call.' },
+  { status: 'Disproved', meaning: 'We were wrong. It stays listed.' },
+]
+
 const MANIFESTO =
   'Hypo Labs is an open R&D organization building developer and AI primitives to test what actually works in software engineering.'
 
-const PEEKS = [
-  {
-    n: '01',
-    name: 'Koi',
-    tagline: 'Long engineering work, carried across sessions.',
-    body: 'Ports, migrations, big refactors. Koi runs the phases, checks each one, and calls you only when it needs a decision.',
-    href: 'https://www.getkoi.dev',
-    host: 'getkoi.dev',
-    repo: 'https://github.com/hypo-labs/koi',
-  },
-  {
-    n: '02',
-    name: 'Scena',
-    tagline: 'Make and review HTML artifacts with your coding agent.',
-    body: 'Open a prototype, comment on the control you want changed, hand the thread to your agent. The preview refreshes as it works.',
-    href: 'https://scena.marcos.id',
-    host: 'scena.marcos.id',
-    repo: 'https://github.com/hypo-labs/scena',
-  },
-] as const
-
 function Home() {
+  const [paused, setPaused] = useState(false)
+  const [field, setField] = useState<FieldStatus>('loading')
+  // Only invite people to play with the particles when they will respond.
+  const hint = field === 'webgpu' && !paused ? 'motion-reduce:invisible' : 'invisible'
+
   return (
-    <>
+    <div data-motion={paused ? 'paused' : 'running'}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-bg"
@@ -82,15 +79,21 @@ function Home() {
         <a href="/" className="group flex items-center gap-3 text-fg no-underline" aria-label="Hypo Labs, home">
           <Logo />
           <span className="hidden font-bold sm:inline">
-            Hypo<span className="text-accent">/</span>Labs
+            Hypo<span className="text-hot">/</span>Labs
           </span>
         </a>
 
-        <div className="flex items-center gap-3 sm:gap-5">
-          <p className="flex items-center gap-2">
-            <span className="pulse-dot" aria-hidden="true" />
-            <span>Status: building</span>
-          </p>
+        <div className="flex items-center gap-5 sm:gap-8">
+          <button
+            type="button"
+            className="header-action uppercase motion-reduce:hidden"
+            onClick={() => setPaused((p) => !p)}
+          >
+            {paused ? 'Play motion' : 'Pause motion'}
+          </button>
+          <a href={GITHUB_ORG} className="header-action">
+            GitHub
+          </a>
         </div>
       </header>
 
@@ -98,17 +101,13 @@ function Home() {
         {/* ── Hero ──────────────────────────────────────────── */}
         <section
           aria-labelledby="hero-title"
-          className="gutter relative isolate flex min-h-svh flex-col justify-end overflow-clip px-5 pt-28 pb-14 sm:px-8 sm:pb-20"
+          className="hero gutter relative isolate flex min-h-svh flex-col justify-end overflow-clip px-5 pt-24 pb-14 sm:px-8"
         >
-          <ParticleField />
+          <ParticleField paused={paused} onStatus={setField} />
           <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
 
           <div className="relative grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="fade-in mb-6 font-mono text-xs tracking-wide text-muted uppercase sm:text-sm" style={{ ['--d' as string]: '0ms' }}>
-                <span className="text-accent">●</span> 503 — hype temporarily unavailable
-              </p>
-
               <h1 id="hero-title" className="display display-xl">
                 <span className="reveal-line" style={{ ['--i' as string]: 0 }}>
                   <span>Hold</span>
@@ -122,20 +121,35 @@ function Home() {
               </h1>
 
               <p
-                className="wide fade-in mt-8 max-w-[22ch] text-[clamp(1.5rem,1rem+2.2vw,2.75rem)] leading-[1.05] font-extrabold text-balance"
+                className="wide fade-in mt-6 max-w-[34ch] text-[clamp(1.25rem,1rem+1.1vw,1.875rem)] leading-[1.15] font-extrabold text-balance"
                 style={{ ['--d' as string]: '550ms' }}
               >
-                Hypo is under&nbsp;construction.
+                Hypo Labs is an open R&amp;D organization testing what actually works in software engineering.
               </p>
               <p
-                className="fade-in mt-5 max-w-[46ch] text-base text-pretty text-muted sm:text-lg"
+                className="fade-in mt-3 max-w-[52ch] text-base text-pretty text-muted sm:text-lg"
                 style={{ ['--d' as string]: '700ms' }}
               >
-                We are pouring the foundations of something we can’t talk about yet.
-                Keep your expectations low and your curiosity dangerously high.
+                The next thing is under construction. Keep your curiosity dangerously high.
               </p>
+              <div
+                className="fade-in mt-6 flex flex-wrap items-center gap-x-5 gap-y-3"
+                style={{ ['--d' as string]: '800ms' }}
+              >
+                <p id="shipping-label">Already shipping:</p>
+                <ul className="flex gap-3" role="list" aria-labelledby="shipping-label">
+                  {TOOLS.map((t) => (
+                    <li key={t.name}>
+                      <a href={t.href} className="tool-link">
+                        {t.name}
+                        <DiagonalArrow className="size-[0.8em]" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <p
-                className="fade-in mt-6 font-mono text-xs tracking-wide text-muted uppercase lg:hidden"
+                className={`fade-in mt-6 font-mono text-xs tracking-wide text-muted uppercase lg:hidden ${hint}`}
                 style={{ ['--d' as string]: '900ms' }}
                 aria-hidden="true"
               >
@@ -145,7 +159,7 @@ function Home() {
             </div>
 
             <p
-              className="fade-in hidden max-w-[24ch] border-t border-line pt-4 font-mono text-[0.7rem] leading-relaxed tracking-wide text-muted uppercase lg:block"
+              className={`fade-in hidden max-w-[24ch] border-t border-line pt-4 font-mono text-xs leading-relaxed tracking-wide text-muted uppercase lg:block ${hint}`}
               style={{ ['--d' as string]: '900ms' }}
               aria-hidden="true"
             >
@@ -195,26 +209,31 @@ function Home() {
           </div>
         </section>
 
-        {/* ── While you wait ────────────────────────────────── */}
+        {/* ── Shipped tools ────────────────────────────────── */}
         <section aria-labelledby="peek-title" className="gutter px-5 pt-24 sm:px-8 sm:pt-32">
           <div className="mx-auto max-w-7xl 3xl:max-w-none">
             <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
               <div>
-                <p className="font-mono text-xs tracking-wide text-accent uppercase">While you wait</p>
+                <p className="font-mono text-xs tracking-wide text-accent uppercase">Live now</p>
                 <h2 id="peek-title" className="display mt-4 text-[clamp(3rem,1.5rem+6vw,7rem)]">
-                  A little <span className="outline-text">sneak</span> peek
+                  Two tools we <span className="outline-text">already</span> ship
                 </h2>
               </div>
               <p className="max-w-[40ch] text-pretty text-muted lg:text-right">
-                The big thing isn’t ready. These are. Two tools we already ship, built in the same
-                workshop.
+                Both are ready to use. Open the site, or read the code on GitHub.
               </p>
             </div>
 
-            <ul className="mt-12 grid gap-5 md:grid-cols-2" role="list">
-              {PEEKS.map((p) => (
-                <li key={p.name} className="peek-card flex min-h-[26rem] flex-col p-6 sm:p-8">
-                  <div className="flex items-center justify-between gap-4 font-mono text-xs tracking-wide uppercase">
+            <ul className="mt-12 grid gap-5 md:grid-cols-2 md:grid-rows-[auto_1fr_auto_auto_auto] md:gap-y-0" role="list">
+              {TOOLS.map((p) => (
+                <li key={p.name} className="peek-card flex min-h-[26rem] flex-col p-6 sm:p-8 md:row-span-5 md:grid md:grid-rows-subgrid">
+                  <h3 className="mt-auto pt-16">
+                    <a href={p.href} className="peek-card__link display block text-[clamp(4.5rem,2.5rem+7vw,9rem)] focus-visible:outline-none">
+                      {p.name}
+                    </a>
+                  </h3>
+                  {/* After the title in the DOM so the tool comes before its source code; shown first. */}
+                  <div className="order-first flex items-center justify-between gap-4 font-mono text-xs tracking-wide uppercase">
                     <span>{p.n} / 02</span>
                     <a
                       href={p.repo}
@@ -223,12 +242,6 @@ function Home() {
                       GitHub<span className="sr-only">: {p.name} source code</span>
                     </a>
                   </div>
-
-                  <h3 className="mt-auto pt-16">
-                    <a href={p.href} className="peek-card__link display block text-[clamp(4.5rem,2.5rem+7vw,9rem)] focus-visible:outline-none">
-                      {p.name}
-                    </a>
-                  </h3>
                   <p className="wide mt-4 text-xl leading-tight font-extrabold text-balance sm:text-2xl">
                     {p.tagline}
                   </p>
@@ -254,7 +267,7 @@ function Home() {
                 </h2>
               </div>
               <p className="font-mono text-xs tracking-wide text-muted uppercase">
-                {HYPOTHESES.filter((h) => h.claim).length} public · 1 classified
+                {HYPOTHESES.filter((h) => h.claim).length} public · {HYPOTHESES.filter((h) => !h.claim).length} classified · opened Dec 2026
               </p>
             </div>
 
@@ -267,13 +280,17 @@ function Home() {
                   <span className="pt-2 font-mono text-xs tracking-wide text-muted uppercase">{h.n}</span>
 
                   <div className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">
-                    {h.claim ? (
+                    {h.claim && h.source ? (
                       <>
                         <p className="wide max-w-[34ch] text-[clamp(1.35rem,1rem+1.4vw,2.25rem)] leading-[1.12] font-extrabold text-pretty">
                           {h.claim}
                         </p>
                         <p className="mt-3 font-mono text-xs tracking-wide text-muted uppercase">
-                          Grounded in <span className="text-fg">{h.source}</span>
+                          Grounded in{' '}
+                          <a href={h.source.href} className="source-link">
+                            {h.source.name}
+                          </a>
+                          , {h.source.what}
                         </p>
                       </>
                     ) : (
@@ -284,7 +301,7 @@ function Home() {
                           <span className="redacted w-[64%]" />
                         </div>
                         <p className="mt-4 font-mono text-xs tracking-wide text-muted uppercase" aria-hidden="true">
-                          Grounded in <span className="text-fg">what’s under construction</span>
+                          Grounded in <span className="text-fg">something unannounced</span>
                         </p>
                       </>
                     )}
@@ -299,9 +316,21 @@ function Home() {
               ))}
             </ol>
 
-            <p className="mt-10 max-w-[60ch] text-pretty text-muted">
+            <dl className="mt-10 grid gap-x-10 gap-y-4 sm:grid-cols-3">
+              {STATUS_KEY.map((k) => (
+                <div key={k.status}>
+                  <dt className="font-bold">{k.status}</dt>
+                  <dd className="text-muted">{k.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="mt-10 max-w-[60ch] text-lg text-pretty">
               Every tool we ship starts as a claim we can be wrong about. When one breaks, it goes
-              on this list as <span className="text-fg">disproved</span>, not quietly deleted.
+              on this list as <strong>disproved</strong>, not quietly deleted.
+            </p>
+            <p className="mt-3 max-w-[60ch] text-pretty text-muted">
+              Each claim links to the tool it comes from. Test write-ups aren’t linked here yet.
             </p>
           </div>
         </section>
@@ -315,13 +344,25 @@ function Home() {
         >
           Hypo
         </p>
+        <nav aria-label="Tools and source code" className="mt-10">
+          <ul className="flex flex-wrap gap-3" role="list">
+            {[...TOOLS, { name: 'GitHub', href: GITHUB_ORG }].map((l) => (
+              <li key={l.name}>
+                <a href={l.href} className="tool-link">
+                  {l.name}
+                  <DiagonalArrow className="size-[0.8em]" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="mt-10 flex flex-col items-start gap-2 font-mono sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 text-xs tracking-wide text-muted uppercase">
           <p>© {new Date().getFullYear()} Hypo Labs</p>
           <p>Built loudly. Shipped quietly.</p>
           <p>Try hards beyond this point</p>
         </div>
       </footer>
-    </>
+    </div>
   )
 }
 
@@ -350,24 +391,6 @@ function Tape({ className = '', speed, stripesOnly }: { className?: string; spee
   )
 }
 
-/** A handwritten "H" in a single pen motion (no lifts) that writes itself on load. */
-function Logo() {
-  return (
-    <svg width="52" height="35" viewBox="0 0 72 48" aria-hidden="true" className="signature overflow-visible">
-      <path
-        pathLength={1}
-        d="M9 12 C13 6 21 4 21 10 C21 20 19 31 17 42 C16.5 44.5 15 44.5 15.6 41.5 C16.4 36 18 30 19.6 26 C26 23 38 24 47.5 24 C49 18 50 10 50.6 5 C50.9 2.6 49.4 2.6 49.3 5.5 C48.6 16 47.5 30 46 42 C45.6 45 48 46 51 43.5 C53 42 55.5 41 58.5 40.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle className="signature__dot" cx="62.4" cy="40.2" r="2.9" fill="var(--hot)" />
-    </svg>
-  )
-}
-
 function Star() {
   return (
     <svg width="0.7em" height="0.7em" viewBox="0 0 24 24" aria-hidden="true">
@@ -376,8 +399,6 @@ function Star() {
   )
 }
 
-/** Round arrow "button" (decorative: the card's title link is the real target).
- *  Two arrows: on hover the first flies out top-right, the second slides in. */
 /** A "↳" drawn to sit on the mono font's baseline: em-sized, stroke weight
  *  matched to JetBrains Mono Regular. */
 function HookArrow({ className = '' }: { className?: string }) {
@@ -398,10 +419,10 @@ function HookArrow({ className = '' }: { className?: string }) {
   )
 }
 
-function ArrowButton() {
-  const arrow = (cls: string) => (
-    <svg className={`peek-arrow ${cls}`} viewBox="0 0 16 16" aria-hidden="true">
-      {/* Same grid, stroke and square ends as HookArrow, so the arrows read as one family */}
+/** Same grid, stroke and square ends as HookArrow, so the arrows read as one family. */
+function DiagonalArrow({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
       {/* The shaft stops inside the head (butt ends) so the tip is one clean
           mitered corner, with no cap poking past it. */}
       <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter">
@@ -410,10 +431,15 @@ function ArrowButton() {
       </g>
     </svg>
   )
+}
+
+/** Round arrow "button" (decorative: the card's title link is the real target).
+ *  Two arrows: on hover the first flies out top-right, the second slides in. */
+function ArrowButton() {
   return (
     <span className="peek-arrow-btn">
-      {arrow('peek-arrow--out')}
-      {arrow('peek-arrow--in')}
+      <DiagonalArrow className="peek-arrow peek-arrow--out" />
+      <DiagonalArrow className="peek-arrow peek-arrow--in" />
     </span>
   )
 }
