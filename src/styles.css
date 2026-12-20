@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Scan src/ only: by default Tailwind also reads markdown and agent files in the
+   repo and ships classes for words it finds there. */
+@import "tailwindcss" source("./");
 
 /* ─────────────────────────────────────────────────────────────
    Tokens. Dark is the hero ("night shift"), light is "site plan
@@ -212,11 +214,9 @@ body::after {
   from { opacity: 0; }
 }
 
-/* Phones: a solid bar painted on the header element itself. iOS Safari (26+)
-   shows whatever scrolled past behind the status bar unless it finds a fixed
-   top bar with a real, opaque background-color, which it then extends up
-   into the status bar area. A pseudo-element or a translucent fill isn't
-   picked up, so on small screens the header is simply always solid. */
+/* Phones: the header is always frosted glass, with no scroll fade. iOS Safari
+   (26+) paints the status-bar strip solid in the header's colour; it does that
+   for any fixed header, so the strip itself can't be frosted. */
 @media (width < 40rem) {
   .site-header::before {
     background: color-mix(in oklch, var(--bg) 72%, transparent);
