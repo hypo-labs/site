@@ -2,19 +2,36 @@ import { useEffect, useRef, useState } from 'react'
 import type { FieldHandle, FieldTheme } from '#/lib/particles'
 import { particleCount } from '#/lib/particle-count'
 
-type Status = 'loading' | 'webgpu' | 'fallback'
+export type FieldStatus = 'loading' | 'webgpu' | 'fallback'
 
 /**
  * Decorative WebGPU particle field behind the hero (aria-hidden).
  *
  * - prefers-reduced-motion: the simulation is settled off-screen and shown as a
  *   single still frame; it never animates.
+ * - `paused` freezes it (the header's pause button).
  * - Stops when the hero leaves the viewport or the tab is hidden.
  * - No WebGPU: a static CSS starfield-ish glow takes its place.
  */
-export function ParticleField() {
+export function ParticleField({
+  paused,
+  onStatus,
+}: {
+  paused: boolean
+  onStatus: (status: FieldStatus) => void
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [status, setStatus] = useState<Status>('loading')
+  const [status, setStatus] = useState<FieldStatus>('loading')
+
+  const pausedRef = useRef(paused)
+  const syncRef = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    pausedRef.current = paused
+    syncRef.current()
+  }, [paused])
+
+  useEffect(() => onStatus(status), [status, onStatus])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -31,8 +48,10 @@ export function ParticleField() {
         field.setRunning(false)
         return
       }
-      field.setRunning(visible && document.visibilityState === 'visible')
+      field.setRunning(!pausedRef.current && visible && document.visibilityState === 'visible')
     }
+
+    syncRef.current = sync
 
     ;(async () => {
       try {
@@ -72,6 +91,7 @@ export function ParticleField() {
 
     return () => {
       abort.abort()
+      syncRef.current = () => {}
       io.disconnect()
       document.removeEventListener('visibilitychange', sync)
       reduce.removeEventListener('change', onReduce)
