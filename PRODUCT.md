@@ -24,7 +24,7 @@ From the site's own copy: every tool starts as a claim that can be wrong. Claims
 
 - One page: hero, manifesto, tool cards, hypothesis log, footer.
 - Koi: carries long engineering work across sessions. https://koi.hypolabs.co, source at https://github.com/hypo-labs/koi
-- Scena: makes and reviews HTML artifacts with a coding agent. https://scena.marcos.id, source at https://github.com/hypo-labs/scena
+- Scena: makes and reviews HTML artifacts with a coding agent. https://scena.hypolabs.co, source at https://github.com/hypo-labs/scena
 - Another project is unannounced. Do not reveal or invent details about it.
 - Hypothesis statuses in use: Holding up, Testing, Classified. Also defined: Disproved, Queued.
 - Undecided: which existing elements (name and "Hold your hype" line, handwritten H logo, dry playful voice, public hypothesis log) are binding for future redesigns. Ask before replacing any of them.

@@ -19,8 +19,8 @@ export const TOOLS = [
     name: 'Scena',
     tagline: 'Make and review HTML artifacts with your coding agent.',
     body: 'Open a prototype, comment on the control you want changed, hand the thread to your agent. The preview refreshes as it works.',
-    href: 'https://scena.marcos.id',
-    host: 'scena.marcos.id',
+    href: 'https://scena.hypolabs.co',
+    host: 'scena.hypolabs.co',
     repo: 'https://github.com/hypo-labs/scena',
   },
 ] as const
