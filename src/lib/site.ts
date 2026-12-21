@@ -1,5 +1,5 @@
 /** Production address, used for absolute URLs in social metadata. */
-export const SITE_URL = 'https://hypo-labs.vercel.app'
+export const SITE_URL = 'https://hypolabs.co'
 
 export const GITHUB_ORG = 'https://github.com/hypo-labs'
 
