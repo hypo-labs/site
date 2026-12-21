@@ -10,8 +10,8 @@ export const TOOLS = [
     name: 'Koi',
     tagline: 'Long engineering work, carried across sessions.',
     body: 'Ports, migrations, big refactors. Koi runs the phases, checks each one, and calls you only when it needs a decision.',
-    href: 'https://www.getkoi.dev',
-    host: 'getkoi.dev',
+    href: 'https://koi.hypolabs.co',
+    host: 'koi.hypolabs.co',
     repo: 'https://github.com/hypo-labs/koi',
   },
   {
