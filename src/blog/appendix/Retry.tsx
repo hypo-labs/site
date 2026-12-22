@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useHydrated } from '../CopyButton'
-import { useMotion } from './Editorial'
+import { useMotion } from '../Article'
 
 export function RetryReplay() {
-  const ref = useRef<HTMLDivElement>(null)
-  const { running } = useMotion(ref)
+  const { running } = useMotion()
   const hydrated = useHydrated()
   const [keyed, setKeyed] = useState(false)
   const [phase, setPhase] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1700)
-  const events = ['Request sent', 'Invoice created', 'Response lost', 'Retry', keyed ? 'Original invoice returned' : 'Duplicate invoice created']
+  const events = [
+    'Request sent',
+    'Invoice created',
+    'Response lost',
+    'Retry',
+    keyed ? 'Original invoice returned' : 'Duplicate invoice created',
+  ]
   const invoiceCount = phase < 2 ? 0 : phase === 5 && !keyed ? 2 : 1
 
   useEffect(() => {
@@ -27,7 +32,9 @@ export function RetryReplay() {
   }, [playing, running, phase, speed])
 
   useEffect(() => {
-    const pause = () => { if (document.hidden) setPlaying(false) }
+    const pause = () => {
+      if (document.hidden) setPlaying(false)
+    }
     document.addEventListener('visibilitychange', pause)
     return () => document.removeEventListener('visibilitychange', pause)
   }, [])
@@ -47,27 +54,80 @@ export function RetryReplay() {
   }
 
   return (
-    <div className="box" id="player" ref={ref}>
+    <div className="box" id="player">
       <p className="mono eyebrow">Illustrative simulation</p>
       {hydrated && (
         <div className="switch" role="group" aria-label="Request handling">
-          <button type="button" aria-pressed={!keyed} onClick={() => { setKeyed(false); reset() }}>Without a request ID</button>
-          <button type="button" aria-pressed={keyed} onClick={() => { setKeyed(true); reset() }}>With a request ID</button>
+          <button
+            type="button"
+            aria-pressed={!keyed}
+            onClick={() => {
+              setKeyed(false)
+              reset()
+            }}
+          >
+            Without a request ID
+          </button>
+          <button
+            type="button"
+            aria-pressed={keyed}
+            onClick={() => {
+              setKeyed(true)
+              reset()
+            }}
+          >
+            With a request ID
+          </button>
         </div>
       )}
       <ol className="events">
-        {events.map((event, index) => <li key={index} className={index < phase ? 'done' : undefined} aria-current={index === phase - 1 ? 'step' : undefined}>{event}</li>)}
+        {events.map((event, index) => (
+          <li
+            key={index}
+            className={index < phase ? 'done' : undefined}
+            aria-current={index === phase - 1 ? 'step' : undefined}
+          >
+            {event}
+          </li>
+        ))}
       </ol>
-      <output id="invoices">{hydrated ? `${invoiceCount} ${invoiceCount === 1 ? 'invoice' : 'invoices'}` : '2 invoices'}</output>
+      <output id="invoices">
+        {hydrated ? `${invoiceCount} ${invoiceCount === 1 ? 'invoice' : 'invoices'}` : '2 invoices'}
+      </output>
       <p id="explain" className="caption" role="status">
-        {!hydrated ? 'The server handles each request as a new purchase.' : phase ? `Step ${phase} of 5 · ${events[phase - 1]}` : 'Ready. Start with an empty store.'}
+        {!hydrated
+          ? 'The server handles each request as a new purchase.'
+          : phase
+            ? `Step ${phase} of 5 · ${events[phase - 1]}`
+            : 'Ready. Start with an empty store.'}
       </p>
       {hydrated && (
         <div className="transport">
-          <button className="btn primary" type="button" disabled={phase === 5} onClick={() => { setPlaying(false); setPhase(phase + 1) }}>Step</button>
-          <button className="btn" type="button" disabled={!running} onClick={play}>{playing ? 'Pause' : phase === 5 ? 'Replay' : 'Play'}</button>
-          <button className="btn" type="button" disabled={phase === 0} onClick={reset}>Reset</button>
-          <label className="caption">Speed <select id="speed" value={speed} onChange={(event) => setSpeed(Number(event.target.value))}><option value="1700">1×</option><option value="850">2×</option><option value="3400">0.5×</option></select></label>
+          <button
+            className="btn primary"
+            type="button"
+            disabled={phase === 5}
+            onClick={() => {
+              setPlaying(false)
+              setPhase(phase + 1)
+            }}
+          >
+            Step
+          </button>
+          <button className="btn" type="button" disabled={!running} onClick={play}>
+            {playing ? 'Pause' : phase === 5 ? 'Replay' : 'Play'}
+          </button>
+          <button className="btn" type="button" disabled={phase === 0} onClick={reset}>
+            Reset
+          </button>
+          <label className="caption">
+            Speed{' '}
+            <select id="speed" value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+              <option value="1700">1×</option>
+              <option value="850">2×</option>
+              <option value="3400">0.5×</option>
+            </select>
+          </label>
         </div>
       )}
     </div>
@@ -110,19 +170,76 @@ export function InvoiceModel() {
   }
 
   return (
-    <form id="model" onSubmit={(event) => event.preventDefault()} onReset={(event) => { event.preventDefault(); setScenario(defaultScenario) }}>
+    <form
+      id="model"
+      onSubmit={(event) => event.preventDefault()}
+      onReset={(event) => {
+        event.preventDefault()
+        setScenario(defaultScenario)
+      }}
+    >
       <fieldset>
         <legend>Request model</legend>
-        <label className="check"><input type="checkbox" name="dedupe" checked={keyed} onChange={(event) => setScenario({ ...scenario, keyed: event.target.checked })} /> Reuse the original invoice for the same request ID</label>
-        <label className="check"><input type="checkbox" name="replacement" checked={replacement} onChange={(event) => setScenario({ ...scenario, replacement: event.target.checked })} /> Issue a replacement under a different ID</label>
+        <label className="check">
+          <input
+            type="checkbox"
+            name="dedupe"
+            checked={keyed}
+            onChange={(event) => setScenario({ ...scenario, keyed: event.target.checked })}
+          />{' '}
+          Reuse the original invoice for the same request ID
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            name="replacement"
+            checked={replacement}
+            onChange={(event) => setScenario({ ...scenario, replacement: event.target.checked })}
+          />{' '}
+          Issue a replacement under a different ID
+        </label>
         <label htmlFor="retries">Retries after the first write</label>
         <div className="transport">
-          <button className="btn" type="button" aria-label="One fewer retry" disabled={retries === 0} onClick={() => setScenario({ ...scenario, retries: retries - 1 })}>−</button>
-          <input className="retry-range" type="range" id="retries" name="retries" min="0" max="8" value={retries} onChange={(event) => setScenario({ ...scenario, retries: event.target.valueAsNumber })} />
-          <button className="btn" type="button" aria-label="One more retry" disabled={retries === 8} onClick={() => setScenario({ ...scenario, retries: retries + 1 })}>+</button>
+          <button
+            className="btn"
+            type="button"
+            aria-label="One fewer retry"
+            disabled={retries === 0}
+            onClick={() => setScenario({ ...scenario, retries: retries - 1 })}
+          >
+            −
+          </button>
+          <input
+            className="retry-range"
+            type="range"
+            id="retries"
+            name="retries"
+            min="0"
+            max="8"
+            value={retries}
+            onChange={(event) => setScenario({ ...scenario, retries: event.target.valueAsNumber })}
+          />
+          <button
+            className="btn"
+            type="button"
+            aria-label="One more retry"
+            disabled={retries === 8}
+            onClick={() => setScenario({ ...scenario, retries: retries + 1 })}
+          >
+            +
+          </button>
         </div>
-        <output htmlFor="retries" id="total" className="readout">{retries} {retries === 1 ? 'retry' : 'retries'} · {count} {count === 1 ? 'invoice' : 'invoices'}</output>
-        <div className="transport"><button className="btn" type="reset">Reset</button><a id="scenario" href={link?.href ?? '#id-model'}>Link to this scenario</a></div>
+        <output htmlFor="retries" id="total" className="readout">
+          {retries} {retries === 1 ? 'retry' : 'retries'} · {count} {count === 1 ? 'invoice' : 'invoices'}
+        </output>
+        <div className="transport">
+          <button className="btn" type="reset">
+            Reset
+          </button>
+          <a id="scenario" href={link?.href ?? '#id-model'}>
+            Link to this scenario
+          </a>
+        </div>
       </fieldset>
     </form>
   )

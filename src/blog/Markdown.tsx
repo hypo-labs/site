@@ -50,10 +50,10 @@ function CodeBlock({ children, 'data-file': file }: ComponentProps<'pre'> & { 'd
 export const markdown = {
   h2: ({ id, children }) => (
     <h2 id={id}>
-      <a href={'#' + id}>
+      <a href={'#' + id} aria-label={'Link to ' + id?.replace(/^section-/, '').replaceAll('-', ' ')}>
         <span aria-hidden="true" />
-        {children}
       </a>
+      <span>{children}</span>
     </h2>
   ),
   pre: CodeBlock,

@@ -1,19 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useHydrated } from '../CopyButton'
-import { useMotion } from './Editorial'
+import { useMotion } from '../Article'
 
 const scenes = [
-  { title: '01 / Sent', text: <>The client sends <code>req_42</code>. The store is empty.</>, client: 'Waiting', store: 'Empty' },
-  { title: '02 / Saved', text: <>The store saves <code>inv_7</code>. The client is still waiting.</>, client: 'Waiting', store: 'inv_7' },
-  { title: '03 / Lost', text: <>The connection drops. Only the server knows the invoice exists.</>, client: 'Timeout', store: 'inv_7' },
-  { title: '04 / Received', text: <>The client tries again. Both sides now have <code>inv_7</code>.</>, client: 'inv_7', store: 'inv_7' },
+  {
+    title: '01 / Sent',
+    text: (
+      <>
+        The client sends <code>req_42</code>. The store is empty.
+      </>
+    ),
+    client: 'Waiting',
+    store: 'Empty',
+  },
+  {
+    title: '02 / Saved',
+    text: (
+      <>
+        The store saves <code>inv_7</code>. The client is still waiting.
+      </>
+    ),
+    client: 'Waiting',
+    store: 'inv_7',
+  },
+  {
+    title: '03 / Lost',
+    text: <>The connection drops. Only the server knows the invoice exists.</>,
+    client: 'Timeout',
+    store: 'inv_7',
+  },
+  {
+    title: '04 / Received',
+    text: (
+      <>
+        The client tries again. Both sides now have <code>inv_7</code>.
+      </>
+    ),
+    client: 'inv_7',
+    store: 'inv_7',
+  },
 ]
 
 export function ScrollStory() {
-  const ref = useRef<HTMLDivElement>(null)
   const steps = useRef<HTMLOListElement>(null)
-  const { scroll } = useMotion(ref)
+  const { scroll } = useMotion()
   const [wide, setWide] = useState(false)
   const [index, setIndex] = useState(0)
   const active = scroll && wide
@@ -31,7 +62,12 @@ export function ScrollStory() {
     function update() {
       frame = 0
       const nodes = Array.from(steps.current?.children ?? [])
-      setIndex(Math.max(0, nodes.filter((node) => node.getBoundingClientRect().top < window.innerHeight * .45).length - 1))
+      setIndex(
+        Math.max(
+          0,
+          nodes.filter((node) => node.getBoundingClientRect().top < window.innerHeight * 0.45).length - 1,
+        ),
+      )
     }
     function schedule() {
       if (!frame) frame = window.requestAnimationFrame(update)
@@ -47,15 +83,26 @@ export function ScrollStory() {
   }, [active])
 
   return (
-    <div className={`steps${active ? '' : ' stack'}`} ref={ref}>
+    <div className={`steps${active ? '' : ' stack'}`}>
       <ol ref={steps}>
-        {scenes.map((scene) => <li key={scene.title}><b>{scene.title}</b><p>{scene.text}</p></li>)}
+        {scenes.map((scene) => (
+          <li key={scene.title}>
+            <b>{scene.title}</b>
+            <p>{scene.text}</p>
+          </li>
+        ))}
       </ol>
       {active && (
         <div className="story stroke" aria-hidden="true">
-          <div className="dots">{scenes.map((scene, n) => <i key={scene.title} className={n <= index ? 'active' : undefined}/>)}</div>
-          <p className="mono">Client</p><p>{scenes[index].client}</p>
-          <p className="mono">Store</p><p>{scenes[index].store}</p>
+          <div className="dots">
+            {scenes.map((scene, n) => (
+              <i key={scene.title} className={n <= index ? 'active' : undefined} />
+            ))}
+          </div>
+          <p className="mono">Client</p>
+          <p>{scenes[index].client}</p>
+          <p className="mono">Store</p>
+          <p>{scenes[index].store}</p>
         </div>
       )}
     </div>
@@ -68,7 +115,9 @@ function EmbeddedModel() {
     <>
       <style>{`:root{color-scheme:light dark}body{margin:1.1rem;font:1rem/1.5 system-ui,sans-serif}button{min-height:44px;border:1px solid currentColor;color:inherit;background:transparent;font:inherit;padding:0 .8rem;cursor:pointer}output{display:block;margin-top:.8rem;font-weight:600}`}</style>
       <p>req_42 + {changed ? 'req_43' : 'req_42'}</p>
-      <button type="button" onClick={() => setChanged(!changed)}>{changed ? 'Reuse ID' : 'Use new ID'}</button>
+      <button type="button" onClick={() => setChanged(!changed)}>
+        {changed ? 'Reuse ID' : 'Use new ID'}
+      </button>
       <output>{changed ? '2 invoices' : '1 invoice'}</output>
     </>
   )
@@ -95,8 +144,21 @@ export function IsolatedClient() {
 
   return (
     <>
-      {!body && <p className="fallback">Two requests with <code>req_42</code> produce one invoice.</p>}
-      {hydrated && <iframe title="Two requests in an isolated client" ref={iframe} sandbox="allow-same-origin" src="about:blank" hidden={!body} onLoad={mount} />}
+      {!body && (
+        <p className="fallback">
+          Two requests with <code>req_42</code> produce one invoice.
+        </p>
+      )}
+      {hydrated && (
+        <iframe
+          title="Two requests in an isolated client"
+          ref={iframe}
+          sandbox="allow-same-origin"
+          src="about:blank"
+          hidden={!body}
+          onLoad={mount}
+        />
+      )}
       {body && createPortal(<EmbeddedModel />, body)}
     </>
   )
@@ -131,13 +193,32 @@ export function ResponseLookup() {
     <div className="box" id="lookup">
       {hydrated && (
         <div className="switch" role="group" aria-label="Simulated read">
-          <button type="button" onClick={() => lookup('missing')}>Empty store</button>
-          <button type="button" onClick={() => lookup('lost')}>Disconnect</button>
-          <button type="button" ref={readButton} onClick={() => lookup('found')}>Read invoice</button>
+          <button type="button" onClick={() => lookup('missing')}>
+            Empty store
+          </button>
+          <button type="button" onClick={() => lookup('lost')}>
+            Disconnect
+          </button>
+          <button type="button" ref={readButton} onClick={() => lookup('found')}>
+            Read invoice
+          </button>
         </div>
       )}
-      <output className="readout" id="read" role="status">{reading ? 'Reading the store…' : responses[result]}</output>
-      {hydrated && !reading && result === 'lost' && <button className="btn" type="button" onClick={() => { lookup('found'); readButton.current?.focus() }}>Retry read</button>}
+      <output className="readout" id="read" role="status">
+        {reading ? 'Reading the store…' : responses[result]}
+      </output>
+      {hydrated && !reading && result === 'lost' && (
+        <button
+          className="btn"
+          type="button"
+          onClick={() => {
+            lookup('found')
+            readButton.current?.focus()
+          }}
+        >
+          Retry read
+        </button>
+      )}
     </div>
   )
 }

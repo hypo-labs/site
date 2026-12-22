@@ -1,10 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { Logo } from '#/components/Logo'
 import { TOOLS } from '#/lib/site'
 import './article.css'
 
 export type MotionMode = 'static' | 'scroll' | 'interactive'
+
+const Motion = createContext<MotionMode>('static')
+
+export function useMotion() {
+  const mode = useContext(Motion)
+  return { running: mode !== 'static', scroll: mode === 'scroll' }
+}
 
 export type ArticleProps = {
   title: string
@@ -133,7 +140,7 @@ function Cover({
             disabled={paused}
             aria-label={scrub.label}
             aria-valuetext={manual + '%'}
-            onChange={event => setManual(event.currentTarget.valueAsNumber)}
+            onChange={(event) => setManual(event.currentTarget.valueAsNumber)}
           />
           {scrub.end}
         </label>
@@ -143,8 +150,19 @@ function Cover({
 }
 
 export function Article({
-  title, titleBreak, description, date, author, category, number, minutes,
-  motion, illustration, scrub, children, appendix,
+  title,
+  titleBreak,
+  description,
+  date,
+  author,
+  category,
+  number,
+  minutes,
+  motion,
+  illustration,
+  scrub,
+  children,
+  appendix,
 }: ArticleProps) {
   const preferences = usePreferences()
   const [override, setOverride] = useState<boolean | null>(null)
@@ -161,25 +179,47 @@ export function Article({
       data-theme={override === null ? undefined : dark ? 'dark' : 'light'}
       id="top"
     >
-      <a className="skip" href="#article-body">Skip to article</a>
+      <a className="skip" href="#article-body">
+        Skip to article
+      </a>
       <header className="reading-header">
         <a href="/" className="brand mono">
           <Logo />
-          <span>Hypo<span>/</span>Labs</span>
+          <span>
+            Hypo<span>/</span>Labs
+          </span>
         </a>
         {preferences && (
           <div className="reading-controls">
             {mode !== 'static' && (
-              <button type="button" id="motion" aria-label={action} title={action} onClick={() => setPaused(!paused)}>
+              <button
+                type="button"
+                id="motion"
+                aria-label={action}
+                title={action}
+                onClick={() => setPaused(!paused)}
+              >
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
                   <path d={paused ? 'M5 2L17 10L5 18Z' : 'M5 3H8V17H5ZM12 3H15V17H12Z'} />
                 </svg>
               </button>
             )}
-            <button type="button" id="size" aria-label="Larger text" aria-pressed={large} onClick={() => setLarge(!large)}>
+            <button
+              type="button"
+              id="size"
+              aria-label="Larger text"
+              aria-pressed={large}
+              onClick={() => setLarge(!large)}
+            >
               Aa
             </button>
-            <button type="button" id="theme" aria-label="Dark theme" aria-pressed={dark} onClick={() => setOverride(!dark)}>
+            <button
+              type="button"
+              id="theme"
+              aria-label="Dark theme"
+              aria-pressed={dark}
+              onClick={() => setOverride(!dark)}
+            >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 <path d="M10 2a8 8 0 010 16Z" fill="currentColor" />
@@ -188,27 +228,31 @@ export function Article({
           </div>
         )}
       </header>
-      <main>
-        <article>
-          <div className="hero">
-            <div className="mono kicker">
-              <a href="/blog">Field notes / {number}</a>
-              <span aria-hidden="true">·</span>
-              {category}
+      <Motion value={paused ? 'static' : mode}>
+        <main>
+          <article>
+            <div className="hero">
+              <div className="mono kicker">
+                <a href="/blog">Field notes / {number}</a>
+                <span aria-hidden="true">·</span>
+                {category}
+              </div>
+              <Headline title={title} titleBreak={titleBreak} />
+              <p className="deck">{description}</p>
+              <div className="mono meta">
+                <span>{author}</span>
+                <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
+                <span>{minutes} min read</span>
+              </div>
             </div>
-            <Headline title={title} titleBreak={titleBreak} />
-            <p className="deck">{description}</p>
-            <div className="mono meta">
-              <span>{author}</span>
-              <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
-              <span>{minutes} min read</span>
+            <Cover motion={mode} paused={paused} illustration={illustration} scrub={scrub} dark={dark} />
+            <div className="copy" id="article-body" tabIndex={-1}>
+              {children}
             </div>
-          </div>
-          <Cover motion={mode} paused={paused} illustration={illustration} scrub={scrub} dark={dark} />
-          <div className="copy" id="article-body" tabIndex={-1}>{children}</div>
-        </article>
-        {appendix}
-      </main>
+          </article>
+          {appendix}
+        </main>
+      </Motion>
       <footer className="reading-footer mono">
         <a href="#top">Back to top</a>
         <a href={TOOLS[0].href}>

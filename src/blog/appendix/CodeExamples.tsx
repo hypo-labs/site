@@ -16,11 +16,19 @@ export function CodeBlock({ filename, source, children, numbered, wrap = true, c
     <figure className={`example${wrap ? '' : ' nowrap'}`}>
       <figcaption>
         <span>{filename}</span>
-        {copy && <CopyButton text={source} label={`Copy ${filename}`} select={() => {
-          if (code.current) window.getSelection()?.selectAllChildren(code.current)
-        }} />}
+        {copy && (
+          <CopyButton
+            text={source}
+            label={`Copy ${filename}`}
+            select={() => {
+              if (code.current) window.getSelection()?.selectAllChildren(code.current)
+            }}
+          />
+        )}
       </figcaption>
-      <pre className={numbered ? 'numbered' : undefined} tabIndex={numbered ? 0 : undefined}><code ref={code}>{children ?? source}</code></pre>
+      <pre className={numbered ? 'numbered' : undefined} tabIndex={numbered ? 0 : undefined}>
+        <code ref={code}>{children ?? source}</code>
+      </pre>
     </figure>
   )
 }
@@ -31,18 +39,19 @@ const newAssertion = '+ expect(invoicesForRequest(id)).toHaveLength(1)'
 export function AssertionDiff() {
   return (
     <CodeBlock filename="invoice.test.js / diff" source={`${oldAssertion}\n${newAssertion}`}>
-      <span className="minus">{oldAssertion}</span>{'\n'}
+      <span className="minus">{oldAssertion}</span>
+      {'\n'}
       <span className="plus">{newAssertion}</span>
     </CodeBlock>
   )
 }
 
 const jsLines = [
-  "const order = newOrder()",
+  'const order = newOrder()',
   "await issueInvoice(order, 'req_42')",
   "await issueInvoice(order, 'req_42')",
   "await issueInvoice(order, 'req_43')",
-  "expect(invoicesFor(order)).toHaveLength(2)",
+  'expect(invoicesFor(order)).toHaveLength(2)',
 ]
 const pyLines = [
   'order = new_order()',
@@ -54,7 +63,14 @@ const pyLines = [
 
 function highlighted(line: string) {
   const keyword = /^(const|await|expect|assert)\b/.exec(line)
-  return keyword ? <><b>{keyword[0]}</b>{line.slice(keyword[0].length)}</> : line
+  return keyword ? (
+    <>
+      <b>{keyword[0]}</b>
+      {line.slice(keyword[0].length)}
+    </>
+  ) : (
+    line
+  )
 }
 
 function ReplacementSnippet({ filename, lines, wrap }: { filename: string; lines: string[]; wrap: boolean }) {
@@ -79,14 +95,24 @@ export function LanguageExamples() {
       {hydrated && (
         <div className="toolbar" id="languages">
           <div className="switch" role="group" aria-label="Example language">
-            <button type="button" aria-pressed={language === 'js'} onClick={() => setLanguage('js')}>JavaScript</button>
-            <button type="button" aria-pressed={language === 'py'} onClick={() => setLanguage('py')}>Python</button>
+            <button type="button" aria-pressed={language === 'js'} onClick={() => setLanguage('js')}>
+              JavaScript
+            </button>
+            <button type="button" aria-pressed={language === 'py'} onClick={() => setLanguage('py')}>
+              Python
+            </button>
           </div>
-          <label className="check"><input type="checkbox" checked={wrap} onChange={(event) => setWrap(event.target.checked)} /> Wrap lines</label>
+          <label className="check">
+            <input type="checkbox" checked={wrap} onChange={(event) => setWrap(event.target.checked)} /> Wrap lines
+          </label>
         </div>
       )}
-      <div id="js" hidden={hydrated && language !== 'js'}><ReplacementSnippet filename="replacement.test.js" lines={jsLines} wrap={wrap} /></div>
-      <div id="py" hidden={hydrated && language !== 'py'}><ReplacementSnippet filename="test_replacement.py" lines={pyLines} wrap={wrap} /></div>
+      <div id="js" hidden={hydrated && language !== 'js'}>
+        <ReplacementSnippet filename="replacement.test.js" lines={jsLines} wrap={wrap} />
+      </div>
+      <div id="py" hidden={hydrated && language !== 'py'}>
+        <ReplacementSnippet filename="test_replacement.py" lines={pyLines} wrap={wrap} />
+      </div>
     </>
   )
 }
@@ -94,8 +120,18 @@ export function LanguageExamples() {
 export function TerminalOutput() {
   return (
     <figure className="example">
-      <figcaption><span>Expected terminal output</span></figcaption>
-      <pre><samp>{'FAIL  retry without ID\n      expected 1, received 2\n\n'}<span className="plus">PASS</span>{'  retry with ID\n'}<span className="plus">PASS</span>{'  replacement with new ID'}</samp></pre>
+      <figcaption>
+        <span>Expected terminal output</span>
+      </figcaption>
+      <pre>
+        <samp>
+          {'FAIL  retry without ID\n      expected 1, received 2\n\n'}
+          <span className="plus">PASS</span>
+          {'  retry with ID\n'}
+          <span className="plus">PASS</span>
+          {'  replacement with new ID'}
+        </samp>
+      </pre>
     </figure>
   )
 }
@@ -152,31 +188,72 @@ export function ScriptRunner() {
   }
 
   return (
-    <form id="runner" className="box" ref={form} onSubmit={(event) => { event.preventDefault(); run() }} onReset={(event) => { event.preventDefault(); setSource(defaultScript); finish('Ready.') }}>
-      <label htmlFor="source" className="caption">Local test script</label>
-      <textarea id="source" spellCheck={false} readOnly={!hydrated || running} value={source} onChange={(event) => setSource(event.target.value)} onKeyDown={(event) => {
-        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && hydrated && !running) {
-          event.preventDefault()
-          form.current?.requestSubmit()
-        }
-      }} />
+    <form
+      id="runner"
+      className="box"
+      ref={form}
+      onSubmit={(event) => {
+        event.preventDefault()
+        run()
+      }}
+      onReset={(event) => {
+        event.preventDefault()
+        setSource(defaultScript)
+        finish('Ready.')
+      }}
+    >
+      <label htmlFor="source" className="caption">
+        Local test script
+      </label>
+      <textarea
+        id="source"
+        spellCheck={false}
+        readOnly={!hydrated || running}
+        value={source}
+        onChange={(event) => setSource(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && hydrated && !running) {
+            event.preventDefault()
+            form.current?.requestSubmit()
+          }
+        }}
+      />
       {hydrated && (
         <>
-          <div className="transport"><button className="btn primary" disabled={running}>Run</button><button className="btn" type="button" disabled={!running} onClick={() => finish('Stopped.')}>Stop</button><button className="btn" type="reset">Reset</button></div>
-          <small className="shortcut">Run with <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>Cmd</kbd> + <kbd>Enter</kbd>.</small>
+          <div className="transport">
+            <button className="btn primary" disabled={running}>
+              Run
+            </button>
+            <button className="btn" type="button" disabled={!running} onClick={() => finish('Stopped.')}>
+              Stop
+            </button>
+            <button className="btn" type="reset">
+              Reset
+            </button>
+          </div>
+          <small className="shortcut">
+            Run with <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>Cmd</kbd> + <kbd>Enter</kbd>.
+          </small>
         </>
       )}
-      <output id="console" role="status">{log}</output>
+      <output id="console" role="status">
+        {log}
+      </output>
     </form>
   )
 }
 
 export function Bibtex() {
-  return <CodeBlock filename="Distill / BibTeX" source={`@article{hohman2020communicating,
+  return (
+    <CodeBlock
+      filename="Distill / BibTeX"
+      source={`@article{hohman2020communicating,
   author = {Hohman, Fred and Conlen, Matthew and Heer, Jeffrey and Chau, Duen Horng (Polo)},
   title = {Communicating with Interactive Articles},
   journal = {Distill},
   year = {2020},
   doi = {10.23915/distill.00028}
-}`} />
+}`}
+    />
+  )
 }
