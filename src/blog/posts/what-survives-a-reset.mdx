@@ -1,0 +1,45 @@
+import { InvoiceSequence } from './InvoiceSequence'
+import { Disclosure } from '../Markdown'
+
+## The bug
+
+It’s Friday. You’ve spent an hour tracking down a duplicate invoice. You finally get it to happen twice in a row. The agent knows exactly how to reproduce it.
+
+On Monday you open a fresh session. The last commit says “fix invoice retry.” Great. Did it work?
+
+For this experiment, keep the working tree and throw away the conversation. The agent can still read every file you saved. Which file would tell it how to reproduce the bug?
+
+## A failing test
+
+Here’s the detail that took an hour to find. The first request succeeds. The client never gets the response, so it sends the same request again.
+
+<InvoiceSequence />
+
+Write that sequence down while you still have it. In a test, it might look like this.
+
+```pseudocode invoice.test.js
+const order = newOrder()
+await issueInvoice(order)
+await issueInvoice(order)
+
+expect(invoicesFor(order)).toHaveLength(1)
+```
+
+The second call stands in for the retry. Run the test against the broken version first. If it passes, you’ve missed something.
+
+<Disclosure title="What if both requests arrive together?">
+
+That’s a different test. The second call here waits for the first to finish. To check for a race, hold both requests just before the write and release them together.
+</Disclosure>
+
+## The handoff
+
+The test gives the next session a way to check a fix. It leaves out one decision. Can an order ever have two invoices?
+
+Suppose the answer is yes. A customer can request a replacement invoice. Now the test needs a narrower rule. Two attempts with the same request ID should produce one invoice.
+
+That’s the sentence I’d leave next to the test. It tells the next person why a unique constraint on the order ID would be a bug.
+
+Try the reset on your next fix. Open a clean session and ask the agent to reproduce the failure before it changes a line. What did you have to explain twice?
+
+<p className="mono">[Appendix / Inside a retry](#specimens)</p>

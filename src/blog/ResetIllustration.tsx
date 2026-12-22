@@ -70,7 +70,7 @@ function createStreams() {
 }
 
 function createRenderer(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext('2d')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   const figure = canvas.parentElement
   if (!ctx || !figure) return
   const streams = createStreams()
