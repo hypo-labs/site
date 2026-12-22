@@ -1,0 +1,67 @@
+.blog .harvest-cover {
+  display: block;
+  width: 100%;
+  color: var(--fg);
+  mask-image: linear-gradient(to right, transparent, black 9% 91%, transparent);
+}
+.blog .copy .harvest-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.2em auto 1.5em;
+}
+.blog .harvest-diagram {
+  container-type: inline-size;
+  margin-block: 2em;
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.blog .harvest-diagram figcaption {
+  margin-bottom: 1.25rem;
+  font: 500 .8125rem/1.5 var(--blog-mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.blog .harvest-diagram .diagram-frame { overflow-x: auto; padding-block: 2px; }
+.blog .harvest-diagram svg {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 15px;
+  fill: var(--fg);
+}
+.blog .harvest-diagram .dg-note { font-size: 14px; }
+.blog .harvest-diagram .dg-label { font-weight: 650; }
+.blog .harvest-diagram .is-start { text-anchor: start; }
+.blog .harvest-diagram :is(.dg-box, .dg-line) { fill: none; stroke: var(--fg); }
+.blog .harvest-diagram .is-solid { fill: var(--accent); stroke: var(--accent); }
+.blog .harvest-diagram .is-reverse { fill: var(--bg); }
+.blog .harvest-diagram .is-dashed { stroke-dasharray: 4 3; }
+@media (max-width: 680px) {
+  .blog .harvest-cover { width: 180%; max-width: none; margin-left: -40%; }
+}
+
+.blog .harvest-diagram .dg-box.is-active {
+  fill: url(#dg-work);
+  stroke: var(--accent);
+}
+.blog .harvest-diagram .compact-flow { display: none; }
+@container (width < 33rem) {
+  .blog .harvest-diagram .diagram-frame { display: none; }
+  .blog .harvest-diagram .compact-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .8em 1em;
+    font-size: .9em;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .blog .compact-flow dt {
+    color: var(--accent);
+    font-weight: 600;
+  }
+}

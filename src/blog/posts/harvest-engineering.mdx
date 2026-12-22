@@ -1,0 +1,113 @@
+import { Timeline, PhaseProof, KoiCycle } from './harvest/Diagrams'
+import './harvest/harvest.css'
+import { Scene } from './harvest/Scenes'
+
+There are two common ways to work with a coding agent. In the first, I watch the chat and approve every step, and the agent moves only while I look. In the second, I ask for everything at once and find out at the end what it understood.
+
+I use a third, with the rhythm of a crop. I call it **Harvest Engineering**: I work at the start and at the end, and the middle grows on its own.
+
+## The idea
+
+- **Plant.** I agree with the agent on the goal, the limit and the test for each phase.
+- **Let it grow.** The agent runs phase by phase, without me.
+- **Harvest.** I use the result the way its users will, and I decide whether it solves the problem.
+
+<Timeline />
+
+The method does not depend on a tool. It needs an agent that can run tests, and three agreements.
+
+**The proof comes first.** Each phase leaves the plan with the test that says when it is finished. The agent does not need to ask whether it is done, because the test answers.
+
+<PhaseProof />
+
+**The agent calls by exception.** It interrupts me in only three situations: a phase that is hard to undo needs my approval, a test stays red after the retries, or the delivery is ready.
+
+**The harvest is mine.** Tests prove what was agreed. What nobody agreed on shows up only when I use the result, and whatever I find becomes a new phase of the same cycle.
+
+## One cycle, step by step
+
+The example is a change nobody wants to get wrong. The shop charges cards through an old payment provider, and I want to move to a new one without the customer noticing.
+
+### 1. Prepare the soil
+
+<Scene name="soil" alt="A rabbit in a straw hat hoes the soil of a terraced rice field. A row of stakes marks the plot." />
+
+Before planning, I confirm that the project works: I open the shop, make a purchase in the test environment and run the tests it already has. If the agent cannot repeat those three steps, it cannot prove anything later.
+
+### 2. Walk the field
+
+<Scene name="walk" alt="By the light of a paper lantern, a rabbit studies a field map. Small paper flags mark the planting rows." />
+
+A question asked now saves a fix later. I ask the person who runs customer support:
+
+> What happens to a refund for a purchase made through the old provider?
+
+The answer is that a customer can ask for a refund for 90 days, so the old provider has to keep answering. It becomes a test: an old purchase is refunded through the old provider.
+
+### 3. Plant
+
+<Scene name="plant" alt="An otter plants rice seedlings in rows while a rabbit checks their order against an unrolled scroll." />
+
+First, the limit. In this cycle, only cards move, and the new provider sits behind a switch that is off. Bank transfers wait for another cycle.
+
+Then, the phases, each with its own proof:
+
+| Phase | How to know it is done |
+| --- | --- |
+| P1. Charge through the new provider | In the test environment, a purchase is approved, and a declined card shows the error to the customer. |
+| P2. Receive the payment confirmation | The same confirmation, delivered twice, marks the order as paid only once. |
+| P3. Refund | A new purchase is refunded through the new provider, and an old purchase through the old one. |
+
+This is the cheapest moment to be wrong. If the plan forgot refunds for old purchases, I fix one line. After everything is built, the same omission shows up only when a customer does not get their money back.
+
+None of these phases needs approval, because the switch lets me undo everything. Deleting the old provider's data would be different: I would mark the phase, and the run would stop there until I authorize it.
+
+### 4. Let it grow
+
+<Scene name="grow" alt="At night, a fox watches the young rice plants. Behind it, a rabbit writes at a low desk in an open pavilion." />
+
+I hand over the phases and go do something else. If the duplicated confirmation marks the order as paid twice, the phase stays open and the agent keeps fixing it, without me.
+
+### 5. Harvest
+
+<Scene name="harvest" alt="A rabbit inspects a rice sheaf grain by grain beside a stack of sheaves with paper tags." />
+
+The three phases closed. I turn the switch on in the test environment and buy the way a customer would.
+
+Every test passed, but on the card statement the charge shows the company's legal name and not the shop's name. A customer who does not recognize a charge disputes it. No test caught this, because no test looked at the statement.
+
+I describe the problem as a new phase, the agent fixes it on its own and I repeat the purchase. When the shop's name shows on the statement, I accept the delivery.
+
+### 6. Care for the field
+
+<Scene name="care" alt="A rabbit repairs an irrigation gate with a wooden mallet. An open notebook rests on a stone nearby." />
+
+Each cycle leaves the field better for the next one. From this one, I keep the list of test cards and a note about the name on the statement. When bank transfers get their turn, that name goes into the plan as a test.
+
+## How to apply it with Koi
+
+[Koi](https://koi.hypolabs.co/en/docs) is the tool I use for this cycle, and it has two parts. [Junji](https://koi.hypolabs.co/en/docs/junji) keeps the plan and the phases in files in the repository. [Yokai](https://koi.hypolabs.co/en/docs/koi/autonomous) runs the phases unattended, in a terminal, on a server or in CI.
+
+<KoiCycle />
+
+Each step of the cycle has a command:
+
+| Step | In Koi |
+| --- | --- |
+| Walk the field | `/junji research`, to find where the code calls the old provider |
+| Plant | `/junji begin`, `/junji plan` and `/junji refine` |
+| Let it grow | `/junji goal --until P3` in the chat, or `yokai --headless --max-cost 10` outside it |
+| Harvest | `/junji brief` for the summary, `/junji iterate` to describe what was missing |
+| Care for the field | `/junji consolidate` |
+
+The three agreements are there too:
+
+- **The proof.** Each phase on the board carries its test. In Yokai, a judge also reviews every change.
+- **The exception.** A phase marked for approval makes the run wait. When it stops on a red test or on the spending ceiling, headless Yokai exits with code `2`, which I connect to a notification.
+- **The harvest.** Koi never runs `/junji consolidate` on its own. That step records the delivery in the project's documentation and always belongs to a person.
+
+To start, pick a small change whose result you can check yourself. The [first phase guide](https://koi.hypolabs.co/en/guides/first-run) sets up that first cycle and lets the rest run on its own.
+
+---
+
+Originally published on [Koi](https://koi.hypolabs.co/en/stories/harvest-engineering).

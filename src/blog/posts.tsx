@@ -6,20 +6,26 @@ import { Article, type ArticleProps } from './Article'
 import { ResetIllustration } from './ResetIllustration'
 import { Appendix } from './appendix/Appendix'
 import { markdown } from './Markdown'
+import Harvest from './posts/harvest-engineering.mdx'
+import { HarvestIllustration } from './posts/harvest/HarvestIllustration'
+import matheusPhoto from './authors/matheusps.webp'
 import Reset from './posts/what-survives-a-reset.mdx'
 import type { Author, Post } from './post'
 
+const matheus: Author = { name: 'Matheus P. Silva', photo: matheusPhoto }
 const marcos: Author = { name: 'Marcos Oliveira', photo: marcosPhoto }
 
 type ArticleEntry = Omit<ArticleProps, 'children' | 'appendix'> & {
   slug: string
+  originalUrl?: string
   body: MDXContent
   appendix?: ComponentType<{ author: Author }>
 }
 
-function article({ slug, body: Body, appendix: Catalog, ...props }: ArticleEntry): Post {
+function article({ slug, originalUrl, body: Body, appendix: Catalog, ...props }: ArticleEntry): Post {
   return {
     slug,
+    originalUrl,
     title: props.title,
     description: props.description,
     date: props.date,
@@ -36,6 +42,22 @@ function article({ slug, body: Body, appendix: Catalog, ...props }: ArticleEntry
 // Only explicitly registered, trusted local files can be previewed.
 export const posts: readonly Post[] = [
   article({
+    slug: 'harvest-engineering',
+    title: 'Harvest Engineering',
+    titleBreak: 1,
+    description:
+      'A method for long work with coding agents: agree on the proofs first, let the phases run, and come back to test the result.',
+    date: '2026-09-02',
+    author: matheus,
+    category: 'Method',
+    number: '001',
+    minutes: 5,
+    motion: 'scroll',
+    illustration: HarvestIllustration,
+    body: Harvest,
+    originalUrl: 'https://koi.hypolabs.co/en/stories/harvest-engineering',
+  }),
+  article({
     slug: 'what-survives-a-reset',
     title: 'What survives a reset?',
     titleBreak: 2,
@@ -44,7 +66,7 @@ export const posts: readonly Post[] = [
     date: '2026-12-21',
     author: marcos,
     category: 'Coding agents',
-    number: '001',
+    number: 'Demo',
     minutes: 2,
     motion: 'scroll',
     illustration: ResetIllustration,

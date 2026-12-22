@@ -7,6 +7,7 @@ export interface Author {
 
 export interface Post {
   slug: string
+  originalUrl?: string
   title: string
   description: string
   date: string
