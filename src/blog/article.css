@@ -110,61 +110,7 @@ html:has(.blog[data-theme="light"]) { color-scheme: light; }
   text-wrap: balance;
 }
 .blog.large .deck { font-size: calc(1.2 * var(--deck)); }
-/* The local index and the article share this byline. Keep the avatar space
-   reserved while its image loads, with initials underneath if it fails. */
 .blog .hero .meta { display: flex; justify-content: center; margin-top: 1.3rem; }
-.post-byline, .post-credit, .post-date {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  min-width: 0;
-}
-.post-byline { text-align: left; }
-.post-avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.25rem;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-  outline: 1px solid var(--line);
-  outline-offset: -1px;
-  background: color-mix(in oklch, var(--fg) 8%, var(--bg));
-  color: var(--muted);
-  font: 500 .75rem/1 var(--blog-mono, "JetBrains Mono Variable", monospace);
-}
-.post-avatar img, .blog .collection .post-avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: transparent;
-}
-.post-author {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -.015em;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.post-date {
-  flex-shrink: 0;
-  color: var(--muted);
-  font: 500 .75rem/1.5 var(--blog-mono, "JetBrains Mono Variable", monospace);
-  text-transform: uppercase;
-}
-.post-date::before, .post-date > span::before { content: "/"; }
-.post-date > span::before { margin-right: .75rem; }
-@media (max-width: 32rem) {
-  .post-avatar { width: 2.5rem; }
-  .post-credit { flex-direction: column; align-items: flex-start; gap: .125rem; }
-  .post-date { gap: .625rem; flex-wrap: wrap; }
-  .post-date::before { content: none; }
-  .post-date > span::before { margin-right: .625rem; }
-}
 
 .blog .plate {
   position: relative;

@@ -22,7 +22,8 @@ From the site's own copy: every tool starts as a claim that can be wrong. Claims
 
 ## Capabilities and Constraints
 
-- One page: hero, manifesto, tool cards, hypothesis log, footer.
+- Home includes the hero, manifesto, tool cards, hypothesis log, Field Notes and footer.
+- Field Notes lists published articles at `/blog`. The local component demo stays private.
 - Koi: carries long engineering work across sessions. https://koi.hypolabs.co, source at https://github.com/hypo-labs/koi
 - Scena: makes and reviews HTML artifacts with a coding agent. https://scena.hypolabs.co, source at https://github.com/hypo-labs/scena
 - Another project is unannounced. Do not reveal or invent details about it.

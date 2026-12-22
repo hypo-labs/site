@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { LatestNote } from '#/blog/LatestNote'
+import { published } from '#/blog/published'
 import { Logo } from '#/components/Logo'
 import { ParticleField, type FieldStatus } from '#/components/ParticleField'
 import { GITHUB_ORG, TOOLS } from '#/lib/site'
@@ -255,6 +257,23 @@ function Home() {
             </ul>
           </div>
         </section>
+
+        {published[0] && (
+          <section aria-labelledby="notes-title" className="gutter px-5 pt-24 sm:px-8 sm:pt-32">
+            <div className="mx-auto max-w-7xl 3xl:max-w-none">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-fg pb-6">
+                <h2 id="notes-title" className="display text-[clamp(3rem,1.5rem+6vw,7rem)]">
+                  Field <span className="outline-text">notes</span>
+                </h2>
+                <a href="/blog" className="source-link flex min-h-11 items-center gap-2 font-mono text-xs tracking-wide uppercase">
+                  All notes
+                  <DiagonalArrow className="size-4" />
+                </a>
+              </div>
+              <LatestNote post={published[0]} />
+            </div>
+          </section>
+        )}
 
         {/* ── Hypothesis log ────────────────────────────────── */}
         <section aria-labelledby="log-title" className="gutter px-5 py-24 sm:px-8 sm:py-32">

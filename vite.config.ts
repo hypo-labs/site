@@ -27,11 +27,14 @@ function codeFilenames() {
 export default defineConfig(({ mode }) => {
   // Only an explicit local preview may import drafts, their components and media.
   const preview = mode === 'blog-preview' && !process.env.VERCEL
-  const registry = preview ? './src/blog/posts.tsx' : './src/blog/empty.ts'
+  const registry = preview ? './src/blog/preview.tsx' : './src/blog/posts.tsx'
   return {
     resolve: {
       tsconfigPaths: true,
-      alias: { '#blog-posts': fileURLToPath(new URL(registry, import.meta.url)) },
+      alias: {
+        '#blog-posts': fileURLToPath(new URL(registry, import.meta.url)),
+        '#blog-index': fileURLToPath(new URL(preview ? registry : './src/blog/published.ts', import.meta.url)),
+      },
     },
     plugins: [
       tailwindcss(),

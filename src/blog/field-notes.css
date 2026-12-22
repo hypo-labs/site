@@ -1,0 +1,72 @@
+.notes-index {
+  container-type: inline-size;
+  width: min(90%, 80rem);
+  margin-inline: auto;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+}
+.notes-bar, .notes-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 4.25rem;
+  font: 500 .75rem/1.5 "JetBrains Mono Variable", "SF Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.notes-brand {
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.notes-brand span span { color: var(--hot); }
+.notes-brand .signature :is(path, circle) { animation: none; }
+footer.notes-bar {
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  padding-block: 1rem;
+  color: var(--muted);
+}
+
+/* Leave room for the sun between the two halves of the masthead. */
+.notes-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17.65cqw;
+  margin-block: 1.5cqw 2cqw;
+}
+@container (width >= 34rem) {
+  .notes-title span:first-child { font-stretch: 70%; }
+  .notes-index .note-entry:has(.harvest-cover) { margin-top: -5.6cqw; }
+}
+.notes-index .note-summary {
+  padding-block: clamp(1.75rem, 2.5cqw, 3rem);
+}
+.notes-earlier {
+  border-top: 1px solid var(--line);
+  padding-block: 2rem;
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+}
+.notes-earlier h2 {
+  font-size: clamp(1.4rem, 2.2cqw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.notes-earlier a:hover { color: var(--accent); }
+@container (width < 34rem) {
+  .notes-title { margin-block: 2rem 1.5rem; font-size: 22cqw; }
+}
+@container (width >= 54rem) {
+  .notes-index .note-summary {
+    grid-template-columns: 1.15fr 1fr auto;
+    column-gap: 4%;
+  }
+  .notes-index .note-heading { grid-column: 1; font-size: 3.7cqw; }
+  .notes-index .note-description { grid-area: 1 / 2 / 4 / 3; }
+  .notes-index .note-arrow { grid-area: 1 / 3 / 4 / 4; }
+  .notes-earlier { grid-template-columns: 11rem 1fr auto; }
+}

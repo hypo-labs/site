@@ -1,4 +1,5 @@
 import type { Author } from './post'
+import './byline.css'
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',

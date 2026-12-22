@@ -1,17 +1,14 @@
 import type { ComponentType } from 'react'
+import type { ArticleProps } from './Article'
 
 export interface Author {
   name: string
   photo?: string
 }
 
-export interface Post {
+export type PostSummary = Omit<ArticleProps, 'children' | 'appendix'> & {
   slug: string
   originalUrl?: string
-  title: string
-  description: string
-  date: string
-  author: Author
-  Byline: ComponentType
-  Content: ComponentType
 }
+
+export type Post = PostSummary & { Content: ComponentType }
