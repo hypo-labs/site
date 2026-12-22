@@ -1,0 +1,4 @@
+.blog .copy svg.harvest-scene {
+  color: var(--fg);
+  mask-image: radial-gradient(ellipse 54% 58%, black 78%, transparent 100%);
+}

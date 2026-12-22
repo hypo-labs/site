@@ -9,12 +9,19 @@ export const Route = createFileRoute('/blog/{-$slug}')({
     if (!slug) return null
     const post = posts.find((entry) => entry.slug === slug)
     if (!post) throw notFound()
-    return { title: post.title, description: post.description, slug: post.slug, author: post.author.name }
+    return {
+      title: post.title,
+      description: post.description,
+      slug: post.slug,
+      author: post.author.name,
+      originalUrl: post.originalUrl,
+    }
   },
   head: ({ loaderData: post }) => {
     const title = (post?.title ?? 'Field notes') + ' — Hypo Labs'
     const description = post?.description ?? 'Engineering notes from Hypo Labs.'
     return {
+      links: post?.originalUrl ? [{ rel: 'canonical', href: post.originalUrl }] : [],
       meta: [
         { title },
         { name: 'robots', content: 'noindex, nofollow' },
@@ -23,7 +30,7 @@ export const Route = createFileRoute('/blog/{-$slug}')({
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },
         { property: 'og:type', content: post ? 'article' : 'website' },
-        { property: 'og:url', content: SITE_URL + '/blog' + (post ? '/' + post.slug : '') },
+        { property: 'og:url', content: post?.originalUrl ?? SITE_URL + '/blog' + (post ? '/' + post.slug : '') },
       ],
     }
   },
