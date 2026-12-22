@@ -9,7 +9,7 @@ export const Route = createFileRoute('/blog/{-$slug}')({
     if (!slug) return null
     const post = posts.find((entry) => entry.slug === slug)
     if (!post) throw notFound()
-    return { title: post.title, description: post.description, slug: post.slug }
+    return { title: post.title, description: post.description, slug: post.slug, author: post.author.name }
   },
   head: ({ loaderData: post }) => {
     const title = (post?.title ?? 'Field notes') + ' — Hypo Labs'
@@ -19,6 +19,7 @@ export const Route = createFileRoute('/blog/{-$slug}')({
         { title },
         { name: 'robots', content: 'noindex, nofollow' },
         { name: 'description', content: description },
+        ...(post ? [{ name: 'author', content: post.author }] : []),
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },
         { property: 'og:type', content: post ? 'article' : 'website' },
@@ -41,11 +42,9 @@ function Blog() {
         Hypo Labs
       </a>
       <h1 className="display my-14 text-7xl sm:text-9xl">Field notes</h1>
-      {posts.map(({ slug, title, description, date }) => (
+      {posts.map(({ slug, title, description, Byline }) => (
         <a key={slug} className="block border-t border-line py-8 hover:text-accent" href={'/blog/' + slug}>
-          <time className="font-mono text-sm text-muted" dateTime={date}>
-            {date}
-          </time>
+          <Byline />
           <h2 className="my-3 text-3xl font-bold">{title}</h2>
           <p className="text-lg text-muted">{description}</p>
         </a>

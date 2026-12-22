@@ -1,21 +1,32 @@
 import type { MDXContent } from 'mdx/types'
+import type { ComponentType } from 'react'
+import { Byline } from './Byline'
+import marcosPhoto from './authors/marcos.jpg'
 import { Article, type ArticleProps } from './Article'
 import { ResetIllustration } from './ResetIllustration'
 import { Appendix } from './appendix/Appendix'
 import { markdown } from './Markdown'
 import Reset from './posts/what-survives-a-reset.mdx'
-import type { Post } from './post'
+import type { Author, Post } from './post'
 
-type ArticleEntry = Omit<ArticleProps, 'children'> & { slug: string; body: MDXContent }
+const marcos: Author = { name: 'Marcos Oliveira', photo: marcosPhoto }
 
-function article({ slug, body: Body, ...props }: ArticleEntry): Post {
+type ArticleEntry = Omit<ArticleProps, 'children' | 'appendix'> & {
+  slug: string
+  body: MDXContent
+  appendix?: ComponentType<{ author: Author }>
+}
+
+function article({ slug, body: Body, appendix: Catalog, ...props }: ArticleEntry): Post {
   return {
     slug,
     title: props.title,
     description: props.description,
     date: props.date,
+    author: props.author,
+    Byline: () => <Byline author={props.author} date={props.date} minutes={props.minutes} />,
     Content: () => (
-      <Article {...props}>
+      <Article {...props} appendix={Catalog && <Catalog author={props.author} />}>
         <Body components={markdown} />
       </Article>
     ),
@@ -31,7 +42,7 @@ export const posts: readonly Post[] = [
     description:
       'Give a coding agent a bug, then clear the conversation. What does it need to pick up where it left off?',
     date: '2026-12-21',
-    author: 'Hypo Labs',
+    author: marcos,
     category: 'Coding agents',
     number: '001',
     minutes: 2,
@@ -39,6 +50,6 @@ export const posts: readonly Post[] = [
     illustration: ResetIllustration,
     scrub: { start: 'Chat intact', end: 'Cleared', label: 'Conversation cleared' },
     body: Reset,
-    appendix: <Appendix />,
+    appendix: Appendix,
   }),
 ]

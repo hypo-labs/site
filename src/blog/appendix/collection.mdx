@@ -1,3 +1,4 @@
+import { Byline } from '../Byline'
 import { Chapter, Heading, GlossaryTerm } from './Editorial'
 import { RetryReplay, InvoiceModel } from './Retry'
 import { AssertionDiff, LanguageExamples, TerminalOutput, ScriptRunner, Bibtex } from './CodeExamples'
@@ -50,7 +51,7 @@ Each run starts with one order and a successful write. Change how many times the
 <p className="lead">I can reproduce the duplicate on Friday. On Monday the test still fails, but I’ve forgotten why it matters.</p>
 
 <dl className="methods">
-  <div><dt>By</dt><dd><a href="https://hypolabs.co" rel="author">Hypo Labs</a></dd></div>
+  <div><dt>By</dt><dd><Byline author={props.author} /></dd></div>
   <div><dt>Topic</dt><dd><a href="#top">Coding agents</a> / Handoffs</dd></div>
   <div><dt>Draft</dt><dd><time dateTime="2026-12-21">21 December 2026</time> · 2 min read</dd></div>
   <div><dt>Related claim</dt><dd><a href="https://hypolabs.co/#log-title">H-01 · Holding up</a></dd></div>

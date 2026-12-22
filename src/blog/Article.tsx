@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { Logo } from '#/components/Logo'
 import { TOOLS } from '#/lib/site'
+import { Byline } from './Byline'
+import type { Author } from './post'
 import './article.css'
 
 export type MotionMode = 'static' | 'scroll' | 'interactive'
@@ -19,7 +21,7 @@ export type ArticleProps = {
   titleBreak?: number
   description: string
   date: string
-  author: string
+  author: Author
   category: string
   number: string
   minutes: number
@@ -29,13 +31,6 @@ export type ArticleProps = {
   children: ReactNode
   appendix?: ReactNode
 }
-
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
 
 function usePreferences() {
   // The server renders a still illustration and no inactive controls.
@@ -239,10 +234,8 @@ export function Article({
               </div>
               <Headline title={title} titleBreak={titleBreak} />
               <p className="deck">{description}</p>
-              <div className="mono meta">
-                <span>{author}</span>
-                <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
-                <span>{minutes} min read</span>
+              <div className="meta">
+                <Byline author={author} date={date} minutes={minutes} />
               </div>
             </div>
             <Cover motion={mode} paused={paused} illustration={illustration} scrub={scrub} dark={dark} />
