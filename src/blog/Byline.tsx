@@ -32,6 +32,10 @@ export function Byline({ author, date, minutes }: BylineProps) {
             width={40}
             height={40}
             alt=""
+            ref={(image) => {
+              // A failed request can finish before React attaches onError.
+              if (image?.complete && !image.naturalWidth) image.hidden = true
+            }}
             onError={(event) => {
               event.currentTarget.hidden = true
             }}
