@@ -5,6 +5,7 @@ export function NotFound() {
   return (
     <main className="gutter flex min-h-svh flex-col justify-between gap-16 px-5 py-6 sm:px-8 sm:py-10">
       <title>Page not found — Hypo Labs</title>
+      <meta name="robots" content="noindex" />
       <a href="/" className="w-fit text-fg" aria-label="Hypo Labs, home">
         <Logo />
       </a>

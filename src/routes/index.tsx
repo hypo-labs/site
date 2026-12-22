@@ -1,12 +1,33 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { feedLink } from '#/blog/metadata'
 import { LatestNote } from '#/blog/LatestNote'
 import { published } from '#/blog/published'
 import { Logo } from '#/components/Logo'
 import { ParticleField, type FieldStatus } from '#/components/ParticleField'
-import { GITHUB_ORG, TOOLS } from '#/lib/site'
+import { GITHUB_ORG, SITE_TITLE, SITE_URL, TOOLS } from '#/lib/site'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  component: Home,
+  head: () => ({
+    links: [
+      { rel: 'canonical', href: SITE_URL + '/' },
+      feedLink,
+    ],
+    meta: [
+      { title: SITE_TITLE },
+      {
+        'script:ld+json': {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'Hypo Labs',
+          url: SITE_URL + '/',
+          publisher: { '@type': 'Organization', name: 'Hypo Labs', url: SITE_URL, sameAs: [GITHUB_ORG] },
+        },
+      },
+    ],
+  }),
+})
 
 const TAPE = ['Under construction', 'Hold your hype', 'Try hards only', 'Hype levels: contained']
 

@@ -9,6 +9,8 @@ export interface Author {
 export type PostSummary = Omit<ArticleProps, 'children' | 'appendix'> & {
   slug: string
   originalUrl?: string
+  socialImage?: `/${string}`
+  updated?: string
 }
 
 export type Post = PostSummary & { Content: ComponentType }

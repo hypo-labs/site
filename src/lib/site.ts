@@ -1,6 +1,8 @@
 /** Production address, used for absolute URLs in social metadata. */
 export const SITE_URL = 'https://hypolabs.co'
 
+export const SITE_TITLE = 'Hypo Labs — Hold your hype'
+
 export const GITHUB_ORG = 'https://github.com/hypo-labs'
 
 /** The tools that are live today. */

@@ -19,9 +19,10 @@ type BylineProps = {
   author: Author
   date?: string
   minutes?: number
+  loading?: 'eager' | 'lazy'
 }
 
-export function Byline({ author, date, minutes }: BylineProps) {
+export function Byline({ author, date, minutes, loading }: BylineProps) {
   return (
     <span className="post-byline">
       <span className="post-avatar" aria-hidden="true">
@@ -30,6 +31,7 @@ export function Byline({ author, date, minutes }: BylineProps) {
           <img
             key={author.photo}
             src={author.photo}
+            loading={loading}
             width={40}
             height={40}
             alt=""

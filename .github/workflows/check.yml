@@ -23,3 +23,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:blog
       - run: pnpm check
+      - name: Verify published blog HTML, sitemap and RSS
+        run: |
+          HOST=127.0.0.1 PORT=3471 node .output/server/index.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3471/robots.txt
+          python3 scripts/check-blog.py http://127.0.0.1:3471

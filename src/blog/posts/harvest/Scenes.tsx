@@ -364,10 +364,12 @@ export function Scene({ name, alt }: { name: keyof typeof scenes; alt: string })
   } as CSSProperties
 
   return (
-    <svg className="harvest-scene" viewBox="0 0 720 340" role="img" aria-label={alt}
-      style={screens} stroke={ink} fill={paper} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
-      <Screens id={id}/>
-      <Artwork/>
-    </svg>
+    <div className="scene-frame">
+      <svg className="harvest-scene" viewBox="0 0 720 340" role="img" aria-label={alt}
+        style={screens} stroke={ink} fill={paper} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+        <Screens id={id}/>
+        <Artwork/>
+      </svg>
+    </div>
   )
 }

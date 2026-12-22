@@ -15,7 +15,13 @@ For a post that already appears elsewhere, set `originalUrl` to the original art
 
 Move the summary into [published.ts](published.ts), newest first. The homepage features the first entry. Import the MDX in [posts.tsx](posts.tsx) and register it in `bodies` under the same slug. Remove the draft entry and imports from `preview.tsx`.
 
-Run `pnpm check`. Check the homepage, `/blog` and the article before pushing to `main`. Vercel deploys that branch to production.
+Write a distinct title and description. Keep the slug stable after publication. Set `date` to the publication date. Add `updated` in YYYY-MM-DD format when the article changes substantially.
+
+For a custom link preview, export the cover as a 1200 × 630 PNG in `public/social/` and set `socialImage` to its path, such as `/social/harvest-engineering.png`. Add the file when you publish. The site uses its default card if you omit it.
+
+The public list drives the article metadata, JSON-LD, [RSS feed](https://hypolabs.co/blog/feed.xml) and [sitemap](https://hypolabs.co/sitemap.xml). The feed links to the 20 newest posts here. The sitemap lists original articles. A post with `originalUrl` points search engines back to the original publisher.
+
+Run `pnpm check`. Check the homepage, `/blog` and the article before pushing to `main`. Vercel deploys that branch to production. CI reads the built HTML, checks each article against the index and feeds, and verifies that the demo returns 404. You can run the same check against a running production build with `python3 scripts/check-blog.py http://localhost:3000`.
 
 ## Illustrate a post
 

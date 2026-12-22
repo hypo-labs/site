@@ -1,7 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 
 import { NotFound } from '#/components/NotFound'
-import { SITE_URL } from '#/lib/site'
+import { SITE_URL, SITE_TITLE } from '#/lib/site'
 import appCss from '../styles.css?url'
 // Self-hosted variable fonts. Importing the files with ?url gives us the hashed
 // asset path, so the <link rel=preload> and the @font-face below hit the same URL.
@@ -17,7 +17,6 @@ const fontFaces = `
 @font-face{font-family:"JetBrains Mono Variable";font-style:normal;font-display:swap;font-weight:400 700;src:url(${monoUrl}) format("woff2");unicode-range:U+0020-007E,U+00B7,U+2014,U+2019}
 `
 
-const TITLE = 'Hypo Labs — Hold your hype'
 const DESCRIPTION =
   'Beneath the hype, there is only the Hypothesis. Hypo Labs is an open R&D organization building developer and AI primitives to test what actually works in software engineering.'
 
@@ -26,12 +25,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { title: TITLE },
       { name: 'description', content: DESCRIPTION },
       { name: 'color-scheme', content: 'dark light' },
       { name: 'theme-color', content: '#0b0b10', media: '(prefers-color-scheme: dark)' },
       { name: 'theme-color', content: '#ecebe4', media: '(prefers-color-scheme: light)' },
-      { property: 'og:title', content: TITLE },
+      { property: 'og:title', content: SITE_TITLE },
       { property: 'og:description', content: DESCRIPTION },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: SITE_URL },
@@ -43,6 +41,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'preload', href: archivoUrl, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: monoUrl, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
     ],

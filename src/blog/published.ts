@@ -18,6 +18,7 @@ export const published = [
     motion: 'scroll',
     illustration: HarvestIllustration,
     originalUrl: 'https://koi.hypolabs.co/en/stories/harvest-engineering',
+    socialImage: '/social/harvest-engineering.png',
   },
 ] as const satisfies readonly PostSummary[]
 

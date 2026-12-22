@@ -21,7 +21,7 @@ export function LatestNote({ post, onIndex = false }: NoteProps) {
           <a href={'/blog/' + slug}>{title}</a>
         </Heading>
         <p className="note-description">{description}</p>
-        <Byline author={author} date={date} minutes={minutes} />
+        <Byline author={author} date={date} minutes={minutes} loading={onIndex ? 'eager' : 'lazy'} />
         <span className="note-arrow" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             <path d="M2 12h19M13 4l8 8-8 8" />

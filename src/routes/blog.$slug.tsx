@@ -1,6 +1,7 @@
+import { blogCache } from '#/blog/cache'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { posts } from '#blog-posts'
-import { SITE_URL } from '#/lib/site'
+import { postHead } from '#/blog/metadata'
 
 export const Route = createFileRoute('/blog/$slug')({
   loader: async ({ params: { slug } }) => {
@@ -13,27 +14,16 @@ export const Route = createFileRoute('/blog/$slug')({
       slug: post.slug,
       author: post.author.name,
       date: post.date,
+      updated: post.updated,
+      category: post.category,
+      socialImage: post.socialImage,
       originalUrl: post.originalUrl,
     }
   },
+  headers: ({ loaderData }) => (loaderData ? blogCache : { 'Cache-Control': 'no-store' }),
   head: ({ loaderData: post }) => {
     if (!post) return { meta: [{ name: 'robots', content: 'noindex' }] }
-    const title = post.title + ' — Hypo Labs'
-    const canonical = post.originalUrl ?? SITE_URL + '/blog/' + post.slug
-    return {
-      links: [{ rel: 'canonical', href: canonical }],
-      meta: [
-        { title },
-        ...(import.meta.env.MODE === 'blog-preview' ? [{ name: 'robots', content: 'noindex' }] : []),
-        { name: 'description', content: post.description },
-        { name: 'author', content: post.author },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: post.description },
-        { property: 'og:type', content: 'article' },
-        { property: 'article:published_time', content: post.date },
-        { property: 'og:url', content: canonical },
-      ],
-    }
+    return postHead(post)
   },
   component: BlogPost,
 })

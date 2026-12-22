@@ -4,11 +4,17 @@
   color: var(--fg);
   mask-image: linear-gradient(to right, transparent, black 9% 91%, transparent);
 }
+.blog .copy .scene-frame {
+  margin: 1.2em auto 1.5em;
+  aspect-ratio: 720 / 340;
+}
+@media screen {
+  .blog .copy .scene-frame { content-visibility: auto; }
+}
 .blog .copy .harvest-scene {
   display: block;
   width: 100%;
   height: auto;
-  margin: 1.2em auto 1.5em;
 }
 .blog .harvest-diagram {
   container-type: inline-size;

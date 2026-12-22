@@ -96,16 +96,10 @@ function Rice({ id, progress, right }: { id: string; progress: number; right: bo
   )
 }
 
-export function HarvestIllustration({ progress }: { progress: number }) {
-  const id = useId()
+// These SVG nodes stay identical across scroll frames.
+const Sky = memo(function Sky({ id }: { id: string }) {
   return (
-    <svg
-      className="harvest-cover"
-      viewBox="0 0 1200 336"
-      role="img"
-      fill="none"
-      aria-label="The sun rises over terraced rice fields. The rice ripens as a flock crosses the valley."
-    >
+    <>
       <defs>
         {ranges.map((_, i) => (
           <pattern
@@ -174,25 +168,56 @@ export function HarvestIllustration({ progress }: { progress: number }) {
         />
       </defs>
       <path d="M0 0H1200V168H0Z" fill={`url(#${id}-sky)`} mask={`url(#${id}-fade)`} />
+    </>
+  )
+})
+
+const Sun = memo(function Sun({ id }: { id: string }) {
+  return (
+    <>
+      <circle r="83" fill={sun} />
+      <g clipPath={`url(#${id}-disc)`} stroke={paper}>
+        {Array.from({ length: 16 }, (_, i) => (
+          <path key={i} d={`M-85 ${i * 6 - 20}h170`} strokeWidth={0.35 + i * 0.28} />
+        ))}
+      </g>
+    </>
+  )
+})
+
+const Flock = memo(function Flock({ id }: { id: string }) {
+  return (
+    <>
+      {[
+        [414, 80, 1],
+        [444, 62, 0.68],
+        [390, 58, 0.46],
+        [471, 83, 0.5],
+        [459, 101, 0.36],
+      ].map(([x, y, k]) => (
+        <use key={x} href={'#' + id + '-bird'} transform={`translate(${x} ${y}) scale(${k})`} />
+      ))}
+    </>
+  )
+})
+
+export function HarvestIllustration({ progress }: { progress: number }) {
+  const id = useId()
+  return (
+    <svg
+      className="harvest-cover"
+      viewBox="0 0 1200 336"
+      role="img"
+      fill="none"
+      aria-label="The sun rises over terraced rice fields. The rice ripens as a flock crosses the valley."
+    >
+      <Sky id={id} />
       <g transform={`translate(587 ${126 - 42 * progress})`}>
-        <circle r="83" fill={sun} />
-        <g clipPath={`url(#${id}-disc)`} stroke={paper}>
-          {Array.from({ length: 16 }, (_, i) => (
-            <path key={i} d={`M-85 ${i * 6 - 20}h170`} strokeWidth={0.35 + i * 0.28} />
-          ))}
-        </g>
+        <Sun id={id} />
       </g>
       <Landscape id={id} />
       <g transform={`translate(${progress * 145} ${-progress * 33})`}>
-        {[
-          [414, 80, 1],
-          [444, 62, 0.68],
-          [390, 58, 0.46],
-          [471, 83, 0.5],
-          [459, 101, 0.36],
-        ].map(([x, y, k]) => (
-          <use key={x} href={'#' + id + '-bird'} transform={`translate(${x} ${y}) scale(${k})`} />
-        ))}
+        <Flock id={id} />
       </g>
       {terraces.slice(2).map((d, i) => (
         <path
