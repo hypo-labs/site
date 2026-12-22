@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import mdx from '@mdx-js/rollup'
 import type { Root } from 'hast'
+import { visit } from 'unist-util-visit'
 import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import { defineConfig } from 'vite'
@@ -12,12 +13,12 @@ import tailwindcss from '@tailwindcss/vite'
 // A fenced block can name its file after the language, e.g. ```js example.js.
 function codeFilenames() {
   return (tree: Root) => {
-    for (const node of tree.children) {
-      if (node.type !== 'element' || node.tagName !== 'pre') continue
+    visit(tree, 'element', (node) => {
+      if (node.tagName !== 'pre') return
       const code = node.children[0]
       const meta = code?.type === 'element' && code.data?.meta
       if (typeof meta === 'string') node.properties['data-file'] = meta
-    }
+    })
   }
 }
 
@@ -36,7 +37,13 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       tanstackStart(),
       nitro(),
-      { ...mdx({ remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug, codeFilenames] }), enforce: 'pre' },
+      {
+        ...mdx({
+          remarkPlugins: [remarkGfm],
+          rehypePlugins: [[rehypeSlug, { prefix: 'section-' }], codeFilenames],
+        }),
+        enforce: 'pre',
+      },
       viteReact(),
     ],
   }

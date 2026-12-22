@@ -7,6 +7,8 @@
 
   [hidden] { display: none !important; }
   p { margin: 0 0 1.08em; text-wrap: pretty; }
+  em { color: var(--accent); font-style: normal; }
+  .mono { font-size: .8125rem; }
   a { overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 1px; }
   :is(h3, h4, h5, h6, section, figure, aside, li) { scroll-margin-top: 1.6rem; }
   :is(h3, h4, h5, h6) {
@@ -58,7 +60,7 @@
   .lead { font-size: 1.25em; line-height: 1.36; letter-spacing: -.023em; }
   .eyebrow { color: var(--accent); margin: 0; }
   .ledger { margin-top: 1.8rem; }
-  :is(.ledger a, .chapter-nav, .transport, .switch, .toolbar, .methods > div) {
+  :where(.ledger a, .chapter-nav, .transport, .switch, .toolbar, .methods > div) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -318,12 +320,11 @@
   .story .dots .active { background: var(--accent); }
   .jump { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1.5rem; margin-top: 2.5rem; }
   .photo { display: grid; grid-template-columns: minmax(0, 1fr) 1fr; align-items: end; gap: 1.25rem; }
-  .appendix-sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
 
 .blog.large .collection {
   :is(small, .caption, .source, figcaption) { font-size: 1.09rem; }
-  :is(.ledger .mono, .chapter-nav, .methods dt, .example figcaption) { font-size: .9375rem; }
+  :is(.mono, .chapter-nav, .methods dt, .example figcaption) { font-size: .9375rem; }
   .illustration svg { max-width: 33rem; }
 }
 

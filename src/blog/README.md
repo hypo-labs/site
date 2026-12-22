@@ -4,7 +4,7 @@ Run `pnpm dev:blog` and open `/blog`. The [sample article](posts/what-survives-a
 
 ## Write a draft
 
-1. Add a file in `posts/`. Write the body in Markdown. Start sections with `##`. The template supplies the title, date, reading time and cover.
+1. Add a file in `posts/`. Write the body in Markdown. Start sections with `##`. A heading such as `## The bug` gets the anchor `#section-the-bug`. The template supplies the title, date, reading time and cover.
 2. Import the file in [posts.tsx](posts.tsx) and add an `article({...})` entry. Give it a unique lowercase slug, a date in YYYY-MM-DD format and a two-digit or three-digit issue number. Omit `appendix` for a regular article.
 3. Supply a React illustration. Use `motion: 'static'` for a still image, `'scroll'` for a reversible sequence, or `'interactive'` for a reader-controlled slider. The illustration receives `progress` from 0 to 1 and a `dark` flag. Make the first frame readable on its own.
 4. Check the draft at `/blog/<slug>`. Run `pnpm build:blog` to compile the MDX, then `pnpm check` to restore and verify the normal build.

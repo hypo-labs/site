@@ -3,7 +3,8 @@ import { posts } from '#blog-posts'
 import { SITE_URL } from '#/lib/site'
 
 export const Route = createFileRoute('/blog/{-$slug}')({
-  loader: ({ params: { slug } }) => {
+  loader: async ({ params: { slug } }) => {
+    const { posts } = await import('#blog-posts')
     if (!posts.length) throw notFound()
     if (!slug) return null
     const post = posts.find((entry) => entry.slug === slug)
