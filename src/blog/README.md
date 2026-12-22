@@ -9,6 +9,20 @@ Run `pnpm dev:blog` and open `/blog`. The [sample article](posts/what-survives-a
 3. Supply a React illustration. Use `motion: 'static'` for a still image, `'scroll'` for a reversible sequence, or `'interactive'` for a reader-controlled slider. The illustration receives `progress` from 0 to 1 and a `dark` flag. Make the first frame readable on its own.
 4. Check the draft at `/blog/<slug>`. Run `pnpm build:blog` to compile the MDX, then `pnpm check` to restore and verify the normal build.
 
+## Add an author
+
+Save a square profile image in `src/blog/authors/`. Import it in `posts.tsx` and reuse one author object across that person’s articles.
+
+```tsx
+import marcosPhoto from './authors/marcos.jpg'
+
+const marcos = { name: 'Marcos Oliveira', photo: marcosPhoto }
+```
+
+Set `author: marcos` in the article entry. Omit `photo` if the author has no picture. Keep author photos out of `public/` so the default build excludes them.
+
+## Format an article
+
 Use ordinary Markdown for lists, tables, quotes and links. Put the language and optional filename on the opening line of a code fence.
 
 ```js retry.js
