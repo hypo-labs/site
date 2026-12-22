@@ -5,6 +5,7 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "paths": {
+      "#blog-posts": ["./src/blog/posts.tsx"],
       "#/*": ["./src/*"],
       "@/*": ["./src/*"]
     },

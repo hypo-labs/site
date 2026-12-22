@@ -1,0 +1,271 @@
+import { Chapter, Heading, GlossaryTerm } from './Editorial'
+import { RetryReplay, InvoiceModel } from './Retry'
+import { AssertionDiff, LanguageExamples, TerminalOutput, ScriptRunner, Bibtex } from './CodeExamples'
+import { ResultChart, TraceFigure, ArchitectureFigure, ScreenshotFigure, VideoFigure, AudioFigure, PhotoFigure } from './Media'
+import { ScrollStory, IsolatedClient, ResponseLookup } from './Experiments'
+
+<div className="intro" id="notes">
+
+<p className="eyebrow mono">Field notes / Appendix</p>
+<h2>Inside a <em>retry</em></h2>
+<p className="lead">The client sent two requests. How many invoices should we find in the database?</p>
+
+These examples use the same order from [What survives a reset?](#top) Change the request ID, run the test or follow the messages as they cross the network.
+
+<nav className="ledger" aria-label="Appendix contents">
+  <a href="#replay"><b className="mono">01</b><span>Replay the retry</span></a>
+  <a href="#editorial"><b className="mono">02</b><span>Writing a field note</span></a>
+  <a href="#code"><b className="mono">03</b><span>Code and output</span></a>
+  <a href="#evidence"><b className="mono">04</b><span>What the test measures</span></a>
+  <a href="#media"><b className="mono">05</b><span>Reading a trace</span></a>
+  <a href="#lab"><b className="mono">06</b><span>Small experiments</span></a>
+  <a href="#sources"><b className="mono">07</b><span>References and revisions</span></a>
+</nav>
+
+</div>
+
+<Chapter id="replay" number="01" title="Replay the retry">
+
+Start with the client that lost its response. Give the server a way to recognize a retry, then run the sequence again.
+
+<RetryReplay />
+
+<div className="compare">
+  <div><b>Without an ID</b><p>Two writes. The second invoice is a duplicate.</p></div>
+  <div><b>With an ID</b><p>One write. The retry returns the invoice saved for <code>req_42</code>.</p></div>
+</div>
+
+<Heading id="id-model" level={4}>Try another order</Heading>
+
+Each run starts with one order and a successful write. Change how many times the client retries. Then request a replacement with a new ID.
+
+<InvoiceModel />
+
+<p className="fallback">With one retry and one replacement, a server that checks IDs writes two invoices. A server that accepts every request writes three.</p>
+
+</Chapter>
+
+<Chapter id="editorial" number="02" title="Writing a field note">
+
+<p className="lead">I can reproduce the duplicate on Friday. On Monday the test still fails, but I’ve forgotten why it matters.</p>
+
+<dl className="methods">
+  <div><dt>By</dt><dd><a href="https://hypolabs.co" rel="author">Hypo Labs</a></dd></div>
+  <div><dt>Topic</dt><dd><a href="#top">Coding agents</a> / Handoffs</dd></div>
+  <div><dt>Draft</dt><dd><time dateTime="2026-12-21">21 December 2026</time> · 2 min read</dd></div>
+  <div><dt>Related claim</dt><dd><a href="https://hypolabs.co/#log-title">H-01 · Holding up</a></dd></div>
+</dl>
+
+<Heading id="record" level={4}>What belongs in the repo?</Heading>
+
+<div className="margin">
+  <p>We can save a transcript. I’d start with the test, the command that runs it and the reason the test should pass.<sup><a href="#note-one" id="ref-one" aria-label="Note 1">[1]</a></sup></p>
+  <aside className="sidenote" id="note-one"><a href="#ref-one" aria-label="Return to note 1">[1]</a> For the broader handoff problem, see the <a href="https://github.com/hypo-labs/koi/blob/9598152ecab75f673efdd8a69a82fadaaa8b5fb3/README.md#L5-L13">Koi README, lines 5–13</a>. Junji keeps plans, decisions and progress in the repo.</aside>
+</div>
+
+<blockquote cite="#the-handoff">
+  <p>Two attempts with the same request ID should produce one invoice.</p>
+  <cite className="source"><a href="#the-handoff">What survives a reset? · The handoff</a></cite>
+</blockquote>
+
+<Heading id="proof" level={5}>A reproducible failure</Heading>
+
+Make the first call succeed. **Drop the response** before the client sees it. The *second* call should return <mark>the same invoice</mark>.
+
+1. Save the failing example.
+   - Record the request ID.
+   - Include the invoice count.
+2. Open a new session and run the example again.
+
+<Heading id="checklist" level={6}>Before closing the session</Heading>
+
+<div className="checklist">
+  <label><input type="checkbox" defaultChecked /> The test fails on the original code.</label>
+  <label><input type="checkbox" /> A replacement still works after the fix.</label>
+</div>
+
+<aside className="callout"><strong>Note</strong>In this example the client chooses the request ID before it sends anything.</aside>
+<aside className="callout warning"><strong>Caution</strong>A unique constraint on the order ID also blocks legitimate replacements.</aside>
+<aside className="callout result"><strong>Result in this model</strong>The retry returns <code>inv_7</code>. The store contains one invoice.</aside>
+
+<Heading id="terms" level={4}>Terms in the trace</Heading>
+
+A retry is safe here because the write is <GlossaryTerm definition="Repeating the same operation has the same effect as performing it once.">idempotent</GlossaryTerm>. The client can send the original request again.
+
+<dl className="methods">
+  <div><dt>Request ID</dt><dd>A value the client reuses across attempts at one operation.</dd></div>
+  <div><dt>Replacement</dt><dd>A new operation for an existing order. It gets its own request ID.</dd></div>
+</dl>
+
+<details>
+  <summary>Does the server need the whole conversation?</summary>
+  <p>No. For this example it needs a record of which invoice belongs to each request.</p>
+</details>
+
+</Chapter>
+
+<Chapter id="code" number="03" title="Code and output">
+
+The original test counts all invoices for an order. Narrow that assertion to the request that produced them.
+
+<AssertionDiff />
+
+<p className="caption">Removed the order check. Added a count for the request ID.</p>
+
+<Heading id="replacement" level={4}>Allow a replacement</Heading>
+
+<LanguageExamples />
+
+<p className="caption">Line 4 creates a replacement. Both snippets assume a fresh store and the helper functions shown by name.</p>
+
+<TerminalOutput />
+
+<Heading id="editor" level={4}>Run the example</Heading>
+
+Use `issue` for each request. End with `expect` and the invoice count. Try changing the last ID to `req_42`.
+
+<ScriptRunner />
+
+</Chapter>
+
+<Chapter id="evidence" number="04" title="What the test measures">
+
+Suppose a store keeps one invoice per request ID. Replaying a request should leave the count unchanged, even if the response disappears.
+
+<dl className="methods">
+  <div><dt>Method</dt><dd>Run one initial write, then retry up to three times. Reset the store between cases.</dd></div>
+  <div><dt>Setup</dt><dd>Local model v1. A set of distinct request IDs represents the store. The baseline counts every write.</dd></div>
+  <div><dt>Sample</dt><dd>Four constructed cases per rule. Each case uses one order and one request ID.</dd></div>
+  <div><dt>Measure</dt><dd>Invoices per order at the end of each sequence.</dd></div>
+  <div><dt>Limits</dt><dd>No concurrent writes or timeouts inside the store. The counts follow from the rules, so there’s no sampling interval.</dd></div>
+</dl>
+
+<ResultChart />
+
+<div className="scrollbox" tabIndex={0} role="region" aria-label="Model results">
+  <table>
+    <caption>Invoice count by number of retries</caption>
+    <thead><tr><th scope="col">Retries</th><th scope="col" className="num">Every write</th><th scope="col" className="num">Distinct IDs</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0</th><td className="num">1</td><td className="num">1</td></tr>
+      <tr><th scope="row">1</th><td className="num">2</td><td className="num">1</td></tr>
+      <tr><th scope="row">2</th><td className="num">3</td><td className="num">1</td></tr>
+      <tr><th scope="row">3</th><td className="num">4</td><td className="num">1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<Heading id="duplicate-share" level={4}>How many invoices are duplicates?</Heading>
+
+Without the ID check, each retry adds a duplicate. For <var>r</var> retries, the store has one original invoice and <var>r</var> copies.
+
+<figure className="formula">
+  <math display="block" aria-label="The duplicate fraction D of r equals r divided by one plus r.">
+    <mi>D</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>=</mo>
+    <mfrac><mi>r</mi><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac>
+  </math>
+  <figcaption>With three retries, three of the four invoices are duplicates. With the ID check, the store keeps one invoice.</figcaption>
+</figure>
+
+<p className="actions"><a id="csv" download="invoice-model.csv" href="data:text/csv;charset=utf-8,retries,every_write,distinct_ids%0A0,1,1%0A1,2,1%0A2,3,1%0A3,4,1%0A">Download the cases</a><small>CSV · 4 rows</small></p>
+
+<Heading id="cases" level={4}>Where the rule breaks</Heading>
+
+<div className="scrollbox" tabIndex={0} role="region" aria-label="Scenario matrix">
+  <table className="heat">
+    <caption>Expected outcome by storage rule</caption>
+    <thead><tr><th scope="col">Case</th><th scope="col">Order ID</th><th scope="col">Request ID</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Retry<br/><small>1 invoice</small></th><td className="hit">Pass</td><td className="hit">Pass</td></tr>
+      <tr><th scope="row">Replacement<br/><small>2 invoices</small></th><td className="miss">Fail</td><td className="hit">Pass</td></tr>
+      <tr><th scope="row">Concurrent retry<br/><small>1 invoice</small></th><td colSpan={2}>Separate test needed</td></tr>
+    </tbody>
+  </table>
+</div>
+
+Using the order ID fixes the retry and breaks the replacement. To reproduce the second case, [request a replacement](#id-model) and keep the original ID check enabled.
+
+</Chapter>
+
+<Chapter id="media" number="05" title="Reading a trace">
+
+The client sees a timeout. The server sees an invoice. Follow `req_42` from one side of the connection to the other.
+
+<TraceFigure />
+
+<Heading id="architecture" level={4}>Which component knows the answer?</Heading>
+
+<ArchitectureFigure />
+<ScreenshotFigure />
+
+<Heading id="movie" level={4}>Twelve seconds on the wire</Heading>
+
+<VideoFigure />
+
+<details>
+  <summary>Video transcript</summary>
+  <dl className="methods">
+    <div><dt>00:00</dt><dd>The client sends request <code>req_42</code>.</dd></div>
+    <div><dt>00:03</dt><dd>The server creates invoice <code>inv_7</code>. The response never arrives.</dd></div>
+    <div><dt>00:06</dt><dd>The client retries with the same ID.</dd></div>
+    <div><dt>00:09</dt><dd>The server returns the original invoice.</dd></div>
+  </dl>
+</details>
+
+<Heading id="audio" level={4}>Two requests, one confirmation</Heading>
+
+<AudioFigure />
+
+Two identical low pulses at 0 and 3 seconds represent the requests. A high chord at 4.5 seconds marks the confirmation.
+
+<PhotoFigure />
+
+</Chapter>
+
+<Chapter id="lab" number="06" title="Small experiments">
+
+Two browser windows can tell different stories about the same write. Here’s the client’s view alongside the server’s.
+
+<ScrollStory />
+
+<Heading id="embed" level={4}>An isolated client</Heading>
+
+Change the second request inside this embedded example. Its state stays inside the frame.
+
+<IsolatedClient />
+
+<p className="caption">The same ID yields one invoice. A different ID yields two.</p>
+
+<Heading id="states" level={4}>Inspect the response</Heading>
+
+Simulate a lost connection or an empty store. Retry the read after the connection comes back.
+
+<ResponseLookup />
+
+</Chapter>
+
+<Chapter id="sources" number="07" title="References and revisions">
+
+1. [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency). Stripe. The retry example uses the same idea of a client-supplied key.
+2. [Idempotent Receiver](https://martinfowler.com/articles/patterns-of-distributed-systems/idempotent-receiver.html). A second look at how a receiver recognizes duplicate requests.
+3. [Communicating with Interactive Articles](https://distill.pub/2020/communicating-with-interactive-articles/). Distill. The interactive examples here let you change a single assumption at a time.
+
+<details>
+  <summary>Cite the Distill article</summary>
+  <Bibtex />
+</details>
+
+<Heading id="history" level={4}>Revision history</Heading>
+
+<dl className="methods">
+  <div><dt>Draft 2</dt><dd>Added a separate case for a replacement invoice. The original assertion counted all invoices for an order.</dd></div>
+  <div><dt>Draft 1</dt><dd>Reproduced the retry after a lost response.</dd></div>
+</dl>
+
+<Heading id="related" level={4}>Related reading</Heading>
+
+[Koi](https://koi.hypolabs.co) carries engineering work across sessions. [Scena](https://scena.hypolabs.co) lets you review an HTML artifact with a coding agent.
+
+<nav className="jump" aria-label="Reading order"><a href="#top">Previous · Field note</a><a href="https://hypolabs.co/#log-title">Next · Hypothesis log</a></nav>
+
+</Chapter>

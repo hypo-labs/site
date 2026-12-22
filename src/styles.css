@@ -1,6 +1,7 @@
 /* Scan src/ only: by default Tailwind also reads markdown and agent files in the
    repo and ships classes for words it finds there. */
 @import "tailwindcss" source("./");
+@source not "./blog";
 
 /* ─────────────────────────────────────────────────────────────
    Tokens. Dark is the hero ("night shift"), light is "site plan
